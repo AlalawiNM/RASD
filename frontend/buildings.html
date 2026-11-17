@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RASD | Buildings & Zones</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!--Sidebar-->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">✓</div>
+            <div>
+                <h2>RASD</h2>
+                <p>Smart Safety Inspection</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="index.html">⌂ &nbsp; Main Page</a>
+            <a href="analysis.html">+ &nbsp; Image Analysis</a>
+            <a href="buildings.html" class="active">▤ &nbsp; Buildings & Zones</a>
+            <a href="report.html">▣ &nbsp; Reports</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <strong>RASD Platform</strong>
+            <p>Safer Buildings, Smarter Inspections</p>
+        </div>
+    </aside>
+
+    <!--Main Content-->
+    <main class="main-content">
+
+        <!--Page Header-->
+        <header class="page-header">
+            <div>
+                <span class="eyebrow">FACILITY MANAGEMENT</span>
+                <h1>Buildings & Zones</h1>
+                <p>Manage buildings and organize safety inspection zones.</p>
+            </div>
+
+            <button 
+                type="button"
+                class="primary-btn"
+                id="addBuildingBtn">
+                + Add New Building
+            </button>
+        </header>
+
+        <!--Overview Cards-->
+        <section class="building-overview">
+            <div class="overview-card">
+                <div class="overview-icon">▤</div>
+                <div>
+                    <p>Total Buildings</p>
+                    <h2>03</h2>
+                    <span>Registered facilities</span>
+                </div>
+            </div>
+
+            <div class="overview-card">
+                <div class="overview-icon">⌖</div>
+                <div>
+                    <p>Total Zones</p>
+                    <h2>12</h2>
+                    <span>Inspection areas</span>
+                </div>
+            </div>
+
+            <div class="overview-card">
+                <div class="overview-icon">✓</div>
+                <div>
+                    <p>Facility Types</p>
+                    <h2>02</h2>
+                    <span>Hospitals & Schools</span>
+                </div>
+            </div>
+        </section>
+
+        <!--Building Management-->
+        <section class="management-layout">
+
+            <!--Building List-->
+            <div class="buildings-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Registered Buildings</h2>
+                        <p>Select a building to view its zones.</p>
+                    </div>
+                    <span class="demo-label">Demo Data</span>
+                </div>
+
+                <!--Search-->
+                <div class="search-box">
+                    <input
+                        type="search"
+                        id="buildingSearch"
+                        placeholder="Search buildings..."
+                        aria-label="Search buildings">
+                </div>
+
+                <!--Building A-->
+                <div 
+                    class="building-item selected"
+                    data-building="A"
+                    role="button"
+                    tabindex="0">
+                    <div class="building-item-icon">▤</div>
+                    <div class="building-item-info">
+                        <h3>Building A</h3>
+                        <p>Hospital · Jeddah</p>
+                        <span>4 Inspection Zones</span>
+                    </div>
+                    <span class="building-arrow">›</span>
+                </div>
+
+                <!--Building B-->
+                <div
+                    class="building-item"
+                    data-building="B"
+                    role="button"
+                    tabindex="0">
+                    <div class="building-item-icon">▤</div>
+                    <div class="building-item-info">
+                        <h3>Building B</h3>
+                        <p>School · Jeddah</p>
+                        <span>3 Inspection Zones</span>
+                    </div>
+                    <span class="building-arrow">›</span>
+                </div>
+
+                <!--Building C-->
+                <div 
+                    class="building-item"
+                    data-building="C"
+                    role="button"
+                    tabindex="0">
+                    <div class="building-item-icon">▤</div>
+                    <div class="building-item-info">
+                        <h3>Building C</h3>
+                        <p>Hospital · Jeddah</p>
+                        <span>5 Inspection Zones</span>
+                    </div>
+                    <span class="building-arrow">›</span>
+                </div>
+            </div>
+
+            <!--Building Details-->
+            <div class="zones-panel">
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">SELECTED FACILITY</span>
+                        <h2 id="selectedBuildingName">Building A</h2>
+                        <p id="selectedBuildingSubtitle">
+                            Hospital · Jeddah
+                        </p>
+                    </div>
+                    <span class="facility-status">Registered</span>
+                </div>
+
+                <!--Selected Building Information-->
+                <div class="facility-info">
+                    <div class="info-item">
+                        <span>Building Type</span>
+                        <strong id="buildingType">Hospital</strong>
+                    </div>
+                    <div class="info-item">
+                        <span>Location</span>
+                        <strong id="buildingLocation">Jeddah</strong>
+                    </div>
+                    <div class="info-item">
+                        <span>Total Zones</span>
+                        <strong id="buildingZoneCount">4</strong>
+                    </div>
+                </div>
+
+                <!--Zone Header-->
+                <div class="zones-heading">
+                    <div>
+                        <h3>Inspection Zones</h3>
+                        <p>
+                            Areas registered for safety inspection.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        class="secondary-btn"
+                        id="addZoneBtn">
+                        + Add Zone
+                    </button>
+                </div>
+
+                <!--Zones List-->
+                <div class="zones-list" id="zonesList">
+                    <div class="zone-item">
+                        <div class="zone-icon">⌖</div>
+                        <div class="zone-info">
+                            <h4>Emergency Exit</h4>
+                            <p>Ground Floor</p>
+                        </div>
+                        <span class="zone-tag">Zone 01</span>
+                    </div>
+                    <div class="zone-item">
+                        <div class="zone-icon">⌖</div>
+                        <div class="zone-info">
+                            <h4>First Floor Corridor</h4>
+                            <p>First Floor</p>
+                        </div>
+                        <span class="zone-tag">Zone 02</span>
+                    </div>
+                    <div class="zone-item">
+                        <div class="zone-icon">⌖</div>
+                        <div class="zone-info">
+                            <h4>Fire Equipment Area</h4>
+                            <p>Ground Floor</p>
+                        </div>
+                        <span class="zone-tag">Zone 03</span>
+                    </div>
+                    <div class="zone-item">
+                        <div class="zone-icon">⌖</div>
+                        <div class="zone-info">
+                            <h4>Main Lobby</h4>
+                            <p>Ground Floor</p>
+                        </div>
+                        <span class="zone-tag">Zone 04</span>
+                    </div>
+                </div>
+
+                <!--Action-->
+                <div class="zone-actions">
+                    <a 
+                        href="analysis.html"
+                        class="primary-btn"
+                        id="analyzeZoneBtn">
+                        + Analyze Zone Image
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!--Add Building Form-->
+        <section class="form-overlay" id="buildingFormOverlay" hidden>
+            <div class="form-modal">
+                <div class="modal-heading">
+                    <div>
+                        <span class="eyebrow">FACILITY REGISTRATION</span>
+                        <h2>Add New Building</h2>
+                        <p>Enter the building information below.</p>
+                    </div>
+                    <button 
+                        type="button"
+                        class="close-btn"
+                        id="closeBuildingForm"
+                        aria-label="Close building form">
+                        ×
+                    </button>
+                </div>
+                <form id="buildingForm">
+                    <div class="form-group">
+                        <label for="newBuildingName">
+                            Building Name
+                        </label>
+                        <input
+                            type="text"
+                            id="newBuildingName"
+                            placeholder="e.g. Building D"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newBuildingType">
+                            Building Type
+                        </label>
+                        <select id="newBuildingType" required>
+                            <option value="">
+                                Select building type
+                            </option>
+                            <option value="Hospital">Hospital</option>
+                            <option value="School">School</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="newBuildingLocation">
+                            Location
+                        </label>
+                        <input 
+                            type="text"
+                            id="newBuildingLocation"
+                            placeholder="e.g. Jeddah"
+                            required>
+                    </div>
+                    <div class="modal-actions">
+                        <button
+                            type="button"
+                            class="cancel-btn"
+                            id="cancelBuildingForm">
+                            Cancel
+                        </button>
+                        <button 
+                            type="submit"
+                            class="primary-btn">
+                            Save Building
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!--Add Zone Form-->
+        <section class="form-overlay" id="zoneFormOverlay" hidden>
+            <div class="form-modal">
+                <div class="modal-heading">
+                    <div>
+                        <span class="eyebrow">ZONE REGISTRATION</span>
+                        <h2>Add Inspection Zone</h2>
+                        <p>
+                            Register a zone under the selected building.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        class="close-btn"
+                        id="closeZoneForm"
+                        aria-label="Close zone form">
+                        ×
+                    </button>
+                </div>
+                <form id="zoneForm">
+                    <div class="form-group">
+                        <label for="newZoneName">
+                            Zone Name
+                        </label>
+                        <input
+                            type="text"
+                            id="newZoneName"
+                            placeholder="e.g. Emergency Exit"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newZoneFloor">
+                            Floor / Location
+                        </label>
+                        <input
+                            type="text"
+                            id="newZoneFloor"
+                            placeholder="e.g. Ground Floor"
+                            required>
+                    </div>
+                    <div class="modal-actions">
+                        <button
+                            type="button"
+                            class="cancel-btn"
+                            id="cancelZoneForm">
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            class="primary-btn">
+                            Save Zone
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>

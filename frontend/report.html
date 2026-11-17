@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RASD | Inspection Report</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    
+    <!--Sidebar-->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">✓</div>
+            <div>
+                <h2>RASD</h2>
+                <p>Smart Safety Inspection</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="index.html">⌂ &nbsp; Main Page</a>
+            <a href="analysis.html">+ &nbsp; Image Analysis</a>
+            <a href="buildings.html">▤ &nbsp; Buildings & Zones</a>
+            <a href="report.html" class="active">▣ &nbsp; Reports</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <strong>RASD Platform</strong>
+            <p>Safer Buildings, Smarter Inspections</p>
+        </div>
+    </aside>
+
+    <!--Main Content-->
+    <main class="main-content">
+
+        <!--Page Header-->
+        <header class="page-header report-page-header">
+            <div>
+                <span class="eyebrow">SAFETY INSPECTION DOCUMENTATION</span>
+                <h1>Inspection Report</h1>
+                <p>Review inspection details, AI detections, and safety findings.</p>
+            </div>
+            <span class="report-page-badge">
+                Safety Inspection Report
+            </span>
+        </header>
+
+        <!--Report Information-->
+        <section class="report-intro">
+            <div>
+                <span class="eyebrow">INSPECTION DOCUMENTATION</span>
+                <h2>Inspection Overview</h2>
+                <p>Review the facility information, inspection results, and identified safety findings before generating the final report.</p>
+            </div>
+            <div class="report-intro-icon">▤</div>
+        </section>
+
+        <!--Report Status Notice-->
+        <section
+            class="report-status-notice"
+            id="reportStatusNotice">
+            <div class="report-notice-icon">i</div>
+            <div>
+                <h3 id="reportNoticeTitle">
+                    No Inspection Report Available
+                </h3>
+                <p id="reportNoticeText">
+                    Complete an image analysis to generate an inspection report.
+                    The information below will be updated when inspection results are available.
+                </p>
+            </div>
+        </section>
+
+        <!--Report Summary Cards-->
+        <section class="report-summary-grid">
+            <div class="report-summary-card">
+                <div class="report-summary-icon">◈</div>
+                <div>
+                    <p>Total Detections</p>
+                    <h2 id="reportTotalDetections">
+                        --
+                    </h2>
+                    <span>
+                        Objects identified by AI
+                    </span>
+                </div>
+            </div>
+            <div class="report-summary-card">
+                <div class="report-summary-icon">!</div>
+                <div>
+                    <p>Potential Hazards</p>
+                    <h2 id="reportTotalHazards">
+                        --
+                    </h2>
+                    <span>
+                        Findings requiring review
+                    </span>
+                </div>
+            </div>
+            <div class="report-summary-card">
+                <div class="report-summary-icon">▣</div>
+                <div>
+                    <p>Report Status</p>
+                    <h2
+                        class="report-status-value"
+                        id="reportStatus">
+                        Not Ready
+                    </h2>
+                    <span>
+                        Awaiting inspection results
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!--Report Document-->
+        <section class="report-document" id="reportDocument">
+
+            <!--Document Header-->
+            <div class="report-document-header">
+                <div>
+                    <span class="eyebrow">RASD SAFETY INSPECTION</span>
+                    <h2>Safety Inspection Report</h2>
+                    <p>AI-Assisted Facility Safety Inspection Documentation</p>
+                </div>
+                <div class="report-document-id">
+                    <span>Report Reference</span>
+                    <strong id="reportReference">
+                        Not Assigned
+                    </strong>
+                </div>
+            </div>
+            <div class="report-divider"></div>
+
+            <!--Facility Information-->
+            <div class="report-section">
+                <div class="report-section-heading">
+                    <div class="report-section-number">
+                        01
+                    </div>
+                    <div>
+                        <h3>Facility Information</h3>
+                        <p>Building and inspection location details.</p>
+                    </div>
+                </div>
+                <div class="report-info-grid">
+                    <div class="report-info-item">
+                        <span>Building Name</span>
+                        <strong id="reportBuildingName">
+                            Not Available
+                        </strong>
+                    </div>
+                    <div class="report-info-item">
+                        <span>Building Type</span>
+                        <strong id="reportBuildingType">
+                            Not Available
+                        </strong>
+                    </div>
+                    <div class="report-info-item">
+                        <span>Building Location</span>
+                        <strong id="reportBuildingLocation">
+                            Not Available
+                        </strong>
+                    </div>
+                    <div class="report-info-item">
+                        <span>Inspection Zone</span>
+                        <strong id="reportZoneName">
+                            Not Available
+                        </strong>
+                    </div>
+                </div>
+            </div>
+            <div class="report-divider"></div>
+
+            <!--Inspection Information-->
+            <div class="report-section">
+                <div class="report-section-heading">
+                    <div class="report-section-number">
+                        02
+                    </div>
+                    <div>
+                        <h3>Inspection Information</h3>
+                        <p>Inspection identification, date, and analysis status.</p>
+                    </div>
+                </div>
+                <div class="report-info-grid">
+                    <div class="report-info-item">
+                        <span>Inspection Reference</span>
+                        <strong id="reportInspectionId">
+                            Not Assigned
+                        </strong>
+                    </div>
+                    <div class="report-info-item">
+                        <span>Inspection Date</span>
+                        <strong id="reportInspectionDate">
+                            --
+                        </strong>
+                    </div>
+                    <div class="report-info-item">
+                        <span>Analysis Status</span>
+                        <strong id="reportAnalysisStatus">
+                            Pending
+                        </strong>
+                    </div>
+                    <div class="report-info-item">
+                        <span>Report Generated At</span>
+                        <strong id="reportGeneratedAt">
+                            --
+                        </strong>
+                    </div>
+                </div>
+            </div>
+            <div class="report-divider"></div>
+
+            <!--Inspection Image-->
+            <div class="report-section">
+                <div class="report-section-heading">
+                    <div class="report-section-number">
+                        03
+                    </div>
+                    <div>
+                        <h3>Inspection Image</h3>
+                        <p>Image submitted for AI-assisted safety analysis.</p>
+                    </div>
+                </div>
+                <div 
+                    class="report-image-box"
+                    id="reportImageBox">
+                    <div
+                        class="report-image-placeholder"
+                        id="reportImagePlaceholder">
+                        <div class="report-placeholder-icon">▧</div>
+                        <h4>No Inspection Image Available</h4>
+                        <p>The analyzed inspection image will appear here when results are available.</p>
+                    </div>
+                    <img 
+                        id="reportInspectionImage" 
+                        alt="Inspection image included in report"
+                        hidden>
+                </div>
+            </div>
+            <div class="report-divider"></div>
+
+            <!--Detection Summary-->
+            <div class="report-section">
+                <div class="report-section-heading">
+                    <div class="report-section-number">
+                    04
+                    </div>
+                    <div>
+                        <h3>AI Detection Summary</h3>
+                        <p>Overview of detected objects and potential hazards.</p>
+                    </div>
+                </div>
+                <div class="report-detection-grid">
+                    <div class="report-detection-item">
+                        <span>Total Detections</span>
+                        <strong id="reportDetectionCount">
+                            --
+                        </strong>
+                    </div>
+                    <div class="report-detection-item">
+                        <span>Potential Hazards</span>
+                        <strong id="reportHazardCount">
+                            --
+                        </strong>
+                    </div>
+                    <div class="report-detection-item">
+                        <span>Detection Status</span>
+                        <strong id="reportDetectionStatus">
+                            Awaiting Analysis
+                        </strong>
+                    </div>
+                </div>
+            </div>
+            <div class="report-divider"></div>
+
+            <!--Safety Findings-->
+            <div class="report-section">
+                <div class="report-section-heading">
+                    <div class="report-section-number">
+                        05
+                    </div>
+                    <div>
+                        <h3>Detected Safety Findings</h3>
+                        <p>AI detections that require inspection review.</p>
+                    </div>
+                </div>
+                <div 
+                    class="report-findings-container"
+                    id="reportFindingsContainer">
+                    <div class="report-empty-state">
+                        <div class="report-empty-icon">◈</div>
+                        <h4>No Findings Available</h4>
+                        <p>Safety findings will appear here after image analysis has been completed.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="report-divider"></div>
+
+            <!--Review Notice-->
+            <div class="report-review-notice">
+                <div class="report-review-icon">i</div>
+                <div>
+                    <h4>Inspection Review Notice</h4>
+                    <p>AI-generated detections are intended to assist safety inspections. Findings should be reviewed by an authorized inspector before being treated as confirmed safety violations.</p>
+                </div>
+            </div>
+        </section>
+
+        <!--Report Actions-->
+        <section class="report-actions">
+            <div>
+                <h3>Report Actions</h3>
+                <p>Review the inspection information before printing the report.</p>
+            </div>
+            <div class="report-action-buttons">
+                <a 
+                    href="analysis.html"
+                    class="secondary-btn">
+                    Back to Analysis
+                </a>
+                <button
+                    type="button"
+                    class="primary-btn"
+                    id="printReportBtn"
+                    disabled>
+                    Print Report
+                </button>
+            </div>
+        </section>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>

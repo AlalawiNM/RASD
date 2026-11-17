@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RASD | Image Analysis</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!--Sidebar-->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">✓</div>
+            <div>
+                <h2>RASD</h2>
+                <p>Smart Safety Inspection</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="index.html">⌂ &nbsp; Main Page</a>
+            <a href="analysis.html" class="active">+ &nbsp; Image Analysis</a>
+            <a href="buildings.html">▤ &nbsp; Buildings & Zones</a>
+            <a href="report.html">▣ &nbsp; Reports</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <strong>RASD Platform</strong>
+            <p>Safer Buildings, Smarter Inspections</p>
+        </div>
+    </aside>
+
+    <!--Main Content-->
+    <main class="main-content">
+
+        <!--Page Header-->
+        <header class="page-header">
+            <div>
+                <span class="eyebrow">AI-POWERED SAFETY INSPECTION</span>
+                <h1>Image Analysis & Results</h1>
+                <p>Upload inspection images and identify potential safety hazards using AI.</p>
+            </div>
+            <span class="analysis-page-badge">
+                AI Image Inspection
+            </span>
+        </header>
+
+        <!--Analysis Introduction-->
+        <section class="analysis-intro">
+            <div>
+                <span class="eyebrow">
+                    INSPECTION WORKSPACE
+                </span>
+                <h2>Analyze a safety inspection image</h2>
+                <p>
+                    Select a building and inspection zone, upload an image, and review the detected safety findings.
+                </p>
+            </div>
+            <div class="analysis-intro-icon">◈</div>
+        </section>
+
+        <!--Main Analysis Workspace-->
+        <section class="analysis-workspace">
+
+            <!--left Pan-->
+            <div class="upload-panel">
+                <div class="analysis-panel-heading">
+                    <div>
+                        <span class="eyebrow">
+                            STEP 01
+                        </span>
+                        <h2>Inspection Details</h2>
+                        <p>
+                            Choose the inspection location and upload an image.
+                        </p>
+                    </div>
+                </div>
+
+                <!--Inspection Form-->
+                <form id="analysisForm">
+
+                    <!--Building Selection-->
+                    <div class="analysis-form-group">
+                        <label for="analysisBuilding">
+                            Select Building
+                        </label>
+                        <select 
+                            id="analysisBuilding"
+                            name="building"
+                            required>
+                            <option value="">
+                                Choose a building
+                            </option>
+                            <option value="1">
+                                Building A - Hospital
+                            </option>
+                            <option value="2">
+                                Building B - School
+                            </option>
+                            <option value="3">
+                                Building C - Hospital
+                            </option>
+                        </select>
+                    </div>
+
+                    <!--Zone Selection-->
+                    <div class="analysis-form-group">
+                        <label for="analysisZone">
+                            Inspection Zone
+                        </label>
+                        <select 
+                            id="analysisZone"
+                            name="zone"
+                            required>
+                            <option value="">
+                                Choose an inspection zone
+                            </option>
+                        </select>
+                        <p class="field-helper">
+                            Select a building to view its registered inspection zones.
+                        </p>
+                    </div>
+
+                    <!--Image Upload-->
+                    <div class="analysis-form-group">
+                        <label for="inspectionImage">
+                            Inspection Image
+                        </label>
+                        <div 
+                            class="upload-area"
+                            id="uploadArea">
+                            <div class="upload-area-icon">↑</div>
+                            <h3>Upload Inspection Image</h3>
+                            <p>
+                                Select an image from your device to begin inspection.
+                            </p>
+                            <label 
+                                for="inspectionImage"
+                                class="upload-select-btn">
+                                Browse Files
+                            </label>
+                            <input 
+                                type="file" 
+                                id="inspectionImage"
+                                name="inspectionImage"
+                                accept="image/jpeg,image/png"
+                                required>
+                            <span class="upload-formats">
+                                Supported formats: JPEG, PNG
+                            </span>
+                        </div>
+                        <div 
+                            class="selected-file"
+                            id="selectedFile"
+                            hidden>
+                            <span>Selected Image:</span>
+                            <strong id="selectedFileName">
+                                No file selected
+                            </strong>
+                        </div>
+                    </div>
+
+                    <!--Analyze Button-->
+                    <button 
+                        type="submit"
+                        class="primary-btn analyze-btn"
+                        id="analyzeImageBtn">
+                        ◈ &nbsp; Analyze Image
+                    </button>
+                </form>
+            </div>
+
+            <!--Right Panel-->
+            <div class="results-panel">
+                <div class="analysis-panel-heading">
+                    <div>
+                        <span class="eyebrow">
+                            STEP 02
+                        </span>
+                        <h2>Analysis Results</h2>
+                        <p>
+                            Review the inspection image and detected safety findings.
+                        </p>
+                    </div>
+                    <span 
+                        class="analysis-status pending"
+                        id="analysisStatus">
+                        Pending
+                    </span>
+                </div>
+
+                <!--Image Preview-->
+                <div class="image-preview-container">
+                    <div class="preview-heading">
+                        <h3>Inspection Image</h3>
+                        <span class="preview-label">
+                            Image Preview
+                        </span>
+                    </div>
+                    <div
+                        class="image-preview-box"
+                        id="imagePreviewBox">
+                        <div
+                            class="preview-placeholder"
+                            id="previewPlaceholder">
+                            <div class="preview-placeholder-icon">▧</div>
+                            <h3>No Image Uploaded</h3>
+                            <p>
+                                Your inspection image will appear here after selection.
+                            </p>
+                        </div>
+                        <img 
+                            id="imagePreview"
+                            alt="Selected inspection image"
+                            hidden>
+                    </div>
+                </div>
+
+                <!--Analysis Summary-->
+                <div class="analysis-summary">
+                    <div class="summary-heading">
+                        <h3>Detection Summary</h3>
+                        <span 
+                            class="demo-label"
+                            id="summaryLabel">
+                            Awaiting Analysis
+                        </span>
+                    </div>
+                    <div class="analysis-summary-grid">
+                        <div class="analysis-summary-card">
+                            <p>Total Detections</p>
+                            <h2 id="totalDetections">
+                                --
+                            </h2>
+                        </div>
+                        <div class="analysis-summary-card">
+                            <p>Potential Hazards</p>
+                            <h2 id="totalHazards">
+                                --
+                            </h2>
+                        </div>
+                        <div class="analysis-summary-card">
+                            <p>Analysis Status</p>
+                            <h2
+                                class="summary-status-text"
+                                id="summaryStatus">
+                                Pending
+                            </h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!--Detected Findings-->
+                <div class="detected-findings">
+                    <div class="findings-heading">
+                        <div>
+                            <h3>Detected Findings</h3>
+                            <p>
+                                Identified objects and potential safety hazards.
+                            </p>
+                        </div>
+                    </div>
+                    <div 
+                        class="findings-results-list"
+                        id="findingsResultsList">
+                        <div class="results-empty-state">
+                            <div class="results-empty-icon">◈</div>
+                            <h4>No Analysis Results Yet</h4>
+                            <p>
+                                upload an image and run the analysis to view detected findings.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!--Report Action-->
+                <div class="analysis-report-action">
+                    <p>
+                        Generate an inspection report after reviewing the analysis results.
+                    </p>
+                    <a 
+                        href="report.html"
+                        class="primary-btn report-action-btn"
+                        id="generateReportBtn"
+                        aria-disabled="true">
+                        Generate Inspection Report
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!--Information Notice-->
+        <section class="analysis-notice">
+            <div class="notice-icon">i</div>
+            <div>
+                <h3>AI-Assisted Safety Inspection</h3>
+                <p>
+                    RASD uses computer vision to support safety inspections. AI detections should be reviewed before being treated as confirmed safety findings.
+                </p>
+            </div>
+        </section>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
