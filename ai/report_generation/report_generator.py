@@ -85,37 +85,22 @@ def generate_inspection_report(
     ).model_dump(mode="json")
 
 
+
 if __name__ == "__main__":
-    # Minimal local smoke example. Replace with real JSON from your team.
-    sample = {
-        "inspection": {
-            "building_name": "Building A",
-            "zone": "Floor 2 - Corridor",
-            "inspection_date": "2026-11-27"
-        },
-        "findings": [
-            {
-                "class_name": "fire_extinguisher",
-                "status": "detected",
-                "confidence": 0.94,
-                "obstruction_status": "potentially_blocked",
-                "count": 1
-            },
-            {
-                "class_name": "emergency_exit",
-                "status": "not_detected_in_image"
-            }
-        ],
-        "alerts": [
-            {
-                "code": "possible_missing_emergency_exit",
-                "message": "Exit sign detected but no emergency exit detected in the same image."
-            }
-        ],
-        "analysis_summary": {
-            "total_detections": 1,
-            "potential_hazards": 1,
-            "review_required": True
-        }
-    }
-    print(json.dumps(generate_inspection_report(sample), indent=2))
+    from pathlib import Path
+
+    # Load actual Computer Vision results
+    sample_path = (
+        Path(__file__).resolve().parents[1]
+        / "outputs"
+        / "inspections"
+        / "561f00858e8146659964ee406f694cef_inspection.json"
+    )
+
+    with sample_path.open("r", encoding="utf-8") as file:
+        sample = json.load(file)
+
+    print(json.dumps(
+        generate_inspection_report(sample),
+        indent=2
+    ))
