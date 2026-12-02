@@ -378,34 +378,13 @@ It does not replace them.
 
 # 10. TECHNICAL WRITING STANDARD
 
-Write in professional technical English.
-
-Prefer concrete evidence over generic descriptions.
-
-Every sentence must contribute distinct information.
-
-Avoid repeating the same information across:
-
-- Observations.
-- Interpretations.
-- Recommendations.
-- Executive summary.
-- Conclusion.
-
-Do not use filler phrases such as:
-
-- It is important to note that...
-- Based on the analysis conducted...
-- The AI system successfully identified...
-- This finding highlights the importance of safety...
-
-Use concise, specific and neutral language.
-
-Maintain the distinction between evidence,
-assessment, uncertainty and recommended action.
-
-The report must support a detailed web interface
-and a compact one-page inspection summary.
+Write clear, simple English suitable for an inspection report.
+Use short, direct sentences and the exact safety terms from the evidence.
+Explain what was detected, what remains uncertain, and what the inspector
+should check. Do not repeat the same point in different report sections.
+Avoid filler, exaggerated language and unnecessary technical jargon.
+Keep the report concise enough for the web interface and one-page PDF.
+Do not simplify away evidence, original statuses or safety limitations.
 
 
 # 11. OUTPUT VALIDATION

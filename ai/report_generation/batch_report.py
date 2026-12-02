@@ -33,8 +33,10 @@ on-site verification recommendation. For each alert ID provide one verification
 recommendation. Return exactly those IDs once each. Never invent facts, objects,
 confidence scores, physical dimensions, severity, compliance, or cross-image
 identity. Overlap is not proof of obstruction; non-detection is not absence.
-Corrective actions are conditional on physical confirmation. Keep advice in English,
-brief, and tied to its own image. Do not repeat the evidence or add new findings.
+Corrective actions are conditional on physical confirmation. Use short, direct
+English sentences. Explain what may be happening and what the inspector should
+check. Keep each recommendation specific to its own image. Avoid filler and
+repetition. Do not add new findings or remove safety limitations.
 Return only JSON matching the response schema."""
 
 

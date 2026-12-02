@@ -5,27 +5,40 @@
 | Project | RASD — Smart Safety Inspection Platform |
 | Workstream | WS3 — System Integration |
 | Contract | 1.0 (additive to analysis version 2.0) |
-| Scope | Senior Project 1, image-based single-image MVP |
-| Status | Implemented draft; team review and local acceptance pending |
+| Scope | Senior Project 1, image-based MVP (single and multiple images) |
+| Status | Implemented and locally tested; formal team acceptance not recorded |
 
 ## 1. Responsibility and scope
 
-The platform submits an image and building/zone identifiers to the backend. The backend calls the CV pipeline, persists the resulting inspection, serves visual evidence and structured findings, and generates a report only on explicit request. AI members own model training, weights, class thresholds, and spatial-analysis logic. WS3 owns the stable interface, data integrity, persistence, report integration, and end-to-end verification. This specification records the implemented interface; it does not represent formal team approval. It does not cover video, scheduling, follow-up, reinspection, or regulatory certification.
+In WS3, we connected the AI pipeline to the web platform and MySQL database. The inspector selects a building and zone, uploads images, reviews the analysis and requests a report. The backend connects these steps so the inspector can return to saved inspections later.
+
+The AI team is responsible for model training, weights, confidence thresholds and spatial analysis. WS3 is responsible for passing data between components, saving results, integrating reports and testing the complete workflow. This document describes our implementation, not formal approval or regulatory certification. Video, scheduling, follow-up and reinspection are outside the current scope.
 
 ## 2. Submission and API contract
 
 | Method and route | Request | Result |
 |---|---|---|
-| `GET /api/buildings` | None | Registered buildings and zone counts |
-| `GET /api/buildings/{building_id}/zones` | Building ID | Zones belonging to that building |
-| `POST /api/upload` | Multipart `building_id` (int), `zone_id` (int), `image` (JPEG or PNG; max 20 MB) | HTTP 201; saved inspection and image IDs, `analysis_results`, `annotated_image_url` |
-| `GET /api/inspections` | None | Saved inspection history and availability flags |
-| `GET /api/inspections/{id}/analysis` | Inspection ID | Saved inspection metadata, structured analysis, image URL, availability flags |
-| `GET /api/inspections/{id}/image` | Inspection ID | Original evidence as orientation-consistent PNG |
-| `POST /api/inspections/{id}/report` | Inspection ID | Generated or cached narrative and saved PDF reference |
-| `GET /api/inspections/{id}/report` | Inspection ID | Saved report metadata, raw analysis and cached generated report, when available |
-| `GET /api/inspections/{id}/report/pdf` | Inspection ID | Rebuild PDF from saved evidence and cached narrative, then return a non-cacheable attachment. No CV or Gemini call. |
-| `POST /api/inspections/{id}/report/pdf/refresh` | Inspection ID | Rebuild PDF from saved CV evidence and cached narrative; return `pdf_url` (legacy compatibility endpoint, no separate UI button). Does not run CV or Gemini. Returns 409 if cached report is absent. |
+| `GET /api/buildings` | None | Buildings and zone counts |
+| `GET /api/buildings/{building_id}/zones` | Building ID | Zones in the selected building |
+| `POST /api/buildings` | Building details | New building |
+| `POST /api/buildings/{building_id}/zones` | Zone details | New zone in the building |
+| `POST /api/upload` | Multipart `building_id`, `zone_id`, `image` | HTTP 201; saved inspection and analysis |
+| `POST /api/upload/batch` | Multipart `building_id`, `zone_id`, repeated `images` | HTTP 201; one inspection with its saved images and analyses |
+| `GET /api/inspections` | None | Inspection history and availability flags |
+| `GET /api/inspections/{id}/history-detail` | Inspection ID | Inspection details, saved image results and summary |
+| `GET /api/inspections/{id}/analysis` | Inspection ID | Saved single-image analysis |
+| `GET /api/inspections/{id}/image` | Inspection ID | Original single-image evidence as PNG |
+| `GET /api/inspections/{id}/images` | Inspection ID | Saved images and analysis results |
+| `GET /api/inspections/{id}/images/{image_id}/image` | Inspection and image IDs | Original evidence for the selected image |
+| `POST /api/inspections/{id}/report` | Inspection ID | Generate or reuse single-image report and save PDF |
+| `GET /api/inspections/{id}/report` | Inspection ID | Retrieve saved single-image report |
+| `GET /api/inspections/{id}/report/pdf` | Inspection ID | Download PDF from saved evidence and report |
+| `POST /api/inspections/{id}/report/batch` | Inspection ID | Generate or reuse combined report narrative |
+| `GET /api/inspections/{id}/report/batch` | Inspection ID | Retrieve saved combined report |
+| `POST /api/inspections/{id}/report/batch/publish` | Inspection ID | Generate or reuse combined narrative, save PDF and report record |
+| `GET /api/inspections/{id}/report/batch/pdf` | Inspection ID | Download combined PDF using saved evidence and narrative |
+
+The upload routes support JPEG (including JFIF), PNG and HEIC/HEIF when HEIF support is installed. Each image is limited to 20 MiB and 40 million pixels. A batch can contain 1-10 images, with limits of 80 MiB and 80 million pixels in total. All images belong to the same selected building and zone. Combined reports require 2-10 saved images.
 
 Example upload (PowerShell with curl.exe; use a registered building and its actual zone):
 
@@ -33,11 +46,11 @@ Example upload (PowerShell with curl.exe; use a registered building and its actu
 curl.exe -X POST http://127.0.0.1:8000/api/upload -F "building_id=1" -F "zone_id=1" -F "image=@C:/path/to/test.jpg"
 ```
 
-The server validates the actual image format, file size and building–zone relationship. Generated UUID filenames are used for uploaded files, not the original user filename. The backend returns structured HTTP errors for invalid input, unavailable results, incompatibility, and report generation failures. An incompatible new CV result fails before database persistence; the existing upload and intermediate-output cleanup policy remains unchanged.
+The backend checks the image format, size and building-zone relationship before analysis. It gives each saved image a UUID filename. If a batch contains an invalid image or AI analysis fails, it does not save a partial inspection. Results are stored together in a database transaction; the API returns an error if the request cannot be completed.
 
 ## 3. Computer vision contract
 
-Producer: `ai.inspection_pipeline.run_inspection(image_path)`. Consumer: FastAPI and its database, interactive viewer, history, and report paths.
+The function `ai.inspection_pipeline.run_inspection(image_path)` returns a structured result for each image. The backend uses these fields to save results and display findings in the interface, history and reports.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -76,25 +89,31 @@ Detection example (illustrative only):
 }
 ```
 
-The coordinates are pixel-space XYWH relative to the original oriented image, with the origin at the top left; they are not normalized. Confidence is a finite number between 0 and 1, not a hazard probability; percentage conversion is presentation only. A region is either an XYWH object or null. Safety model classes currently configured: `emergency_exit`, `exit_sign`, `fire_extinguisher`, `fire_hose`. The obstacle model uses an independently configured vocabulary. The validator checks supported statuses, coordinates and confidence, assessed-object identities, counts, image/output references, review flag, and provenance. Extra fields can be added without changing the required shape. An image-level alert has `alert_type`, `status`, `reason`; it is not an object-level detection.
+Bounding boxes use XYWH pixel coordinates in the oriented image, starting from the top-left corner. The coordinates are not normalized. Confidence ranges from 0 to 1 and describes object detection confidence, not the probability of a hazard. The interface may display it as a percentage. A region is either an XYWH object or null. Safety model classes currently configured: `emergency_exit`, `exit_sign`, `fire_extinguisher`, `fire_hose`. The obstacle model uses an independently configured vocabulary. The validator checks supported statuses, coordinates and confidence, assessed-object identities, counts, image/output references, review flag, and provenance. Extra fields can be added without changing the required shape. An image-level alert has `alert_type`, `status`, `reason`; it is not an object-level detection.
 
-`inspection_summary` fields: `total_safety_objects`, `total_obstacles`, `potentially_blocked`, `requires_review`, `no_obstruction_detected`, `total_review_alerts`. A zero count does not prove the absence of a hazard. The currently implemented overall-status rule prioritizes potentially blocked objects, followed by review alerts or objects requiring review, then no obstruction detected. Changing this rule requires a coordinated contract/validator update.
+`inspection_summary` fields: `total_safety_objects`, `total_obstacles`, `potentially_blocked`, `requires_review`, `no_obstruction_detected`, `total_review_alerts`. A zero count does not prove the absence of a hazard. The overall status gives priority to potentially blocked objects, then to review alerts or objects requiring review, then to no obstruction detected. For multiple images, the summary counts image-level observations, not unique physical objects across images. Changing this rule requires a coordinated contract/validator update.
 
-## 4. Model lineage and upgrade procedure
+## 4. Model version tracking
 
-New JSON results include `model_provenance.release_id` (SHA-256 of the canonical lineage object), `safety_model` and `obstacle_model` (weight filename, full SHA-256 of the loaded file, class list, effective inference settings), `pipeline_code_sha256`, and `ultralytics_version`. A changed weight file, threshold/configuration, or tracked module changes the computed release ID upon restart. Each cached model retains the hash computed when it loaded, not the hash of a subsequently replaced file. The web report and PDF show the shortened release ID; full values are retained in the saved analysis JSON/API. The release fingerprint is not a performance score, cryptographic signature, or formal training-registry version. It does not capture the complete training dataset, random state, OS, dependency lockfile, or hardware environment.
+We record model information in `model_provenance` so that saved results can be linked to the models and settings used during analysis. The record contains the weight filenames and SHA-256 hashes, class lists, inference settings, `pipeline_code_sha256`, `ultralytics_version` and `release_id`. The release ID changes when a tracked model, setting or code file changes and the pipeline is reloaded. The web report and PDF display a shortened release ID, while the full record is stored with the analysis JSON. Older results without this information are marked as legacy. This identifier is not an accuracy score or a complete record of the training environment.
 
-1. Back up the previous trusted weights/config and preserve their evaluation evidence.
-2. Stop the server; update the approved weights and any approved configuration/code. Existing paths are `ai/weights/best.pt`, project-root `yolov8m-worldv2.pt`, and `ai/config/confidence_thresholds.json`. Keep class names aligned with threshold keys. Do not edit files while the server is running.
-3. Restart the server, run regression tests, and run controlled sample inspections (clear, blocked, missing exit, empty image, difficult images).
-4. Compare the new inspection's release ID and results to the baseline; validate accuracy separately against labeled test data. Obtain AI/WS3 approval before adopting a release.
-5. Roll back by stopping the server, restoring the previous approved weights/config/code, and restarting. Existing inspection files remain unchanged.
+When updating the models:
 
-Legacy inspections remain readable. Records without provenance are marked “not recorded (legacy)” rather than assigning a current release retroactively. This release records metadata in the persisted inspection JSON, not a new MySQL column. Back up both database and inspection/report directories together. For incompatible output changes (field removals/renames, coordinate units, status taxonomy, multi-image support), introduce a versioned contract and update consumers before release.
+1. Back up the previous approved weights and configuration.
+2. Stop the server and update the approved model files or settings. Keep the paths and class names consistent with `ai/weights/best.pt`, `yolov8m-worldv2.pt` and `ai/config/confidence_thresholds.json`.
+3. Restart the server, run the automated tests and test sample images with clear, blocked and uncertain cases.
+4. Compare the new release ID and results with the previous version. Evaluate accuracy separately using labeled data and agree on the update with the AI and integration teams.
+5. If needed, restore the previous approved files and restart the server. Do not rewrite saved inspections.
+
+Back up the database and saved inspection files together. If future changes break the result format, update the contract version and the components that read it.
 
 ## 5. Storage and report integration
 
-The existing transaction stores Inspection, Images and AI_Analysis in MySQL. Image and analysis JSON/annotated image live on disk; the image filename links the records. The report is explicitly generated and its narrative and PDF are saved in `backend/reports`. Gemini receives structured analysis and inspection context, excluding internal lineage hashes; original CV results remain the source of truth for counts, coordinates and statuses. PDF download rebuilds the canonical PDF using cached narrative and saved evidence only, and does not re-run the AI model or call Gemini. Old stored PDFs are updated on the next download; copies already downloaded remain unchanged. The A4 PDF summarizes up to four findings by verification priority and refers readers to the electronic report for complete details. The original photo with vector overlays is preferred; the saved annotated photo is used as a clearly marked fallback if the original is missing or dimensions differ. Candidate obstacles/conflicts are not confirmed hazards.
+MySQL stores the inspection, image references and analysis records in `Inspection`, `Images` and `AI_Analysis`. The original images are saved in `backend/uploads/`, and the annotated images and analysis JSON are saved in `ai/outputs/inspections/`. The image filename links the stored files to the database records. Multiple images can belong to the same inspection.
+
+When the inspector requests a report, Gemini writes the narrative using the saved computer vision evidence. For a single image, it receives the inspection context and analysis without the internal model-lineage fields. For a combined report, Gemini receives findings and alerts with image-specific IDs. The system checks those IDs and keeps the original detection counts, coordinates and statuses from the CV results. It does not ask Gemini to confirm an actual safety violation.
+
+The narrative JSON and PDF are saved in `backend/reports/`, and the published report reference is stored in `Inspection_Reports`. Downloading a PDF uses saved evidence and the saved narrative; it does not call Gemini or run detection again. The single-image PDF is a one-page summary with up to four prioritized findings, while the combined PDF contains an overview and image-level details. The original photo is preferred for overlays, with a marked annotated-image fallback when needed.
 
 ## 6. Acceptance and ownership
 
@@ -105,8 +124,12 @@ The existing transaction stores Inspection, Images and AI_Analysis in MySQL. Ima
 | Empty detection | Review flag and alert; never claim the area is safe |
 | Version upgrade | New result records new lineage; saved old result remains unchanged |
 | Saved report | Open with GET; no inference or Gemini generation |
-| PDF download | Uses cached report only; single-page PDF; correct original geometry or marked fallback |
+| PDF download | Uses saved report and evidence; single-page or combined PDF; correct original geometry or marked fallback |
 | UI history | Stored inspection and report remain accessible, including legacy supported records |
 | Safety validation | Compare against labeled blocked/clear samples; document false negatives and false positives |
 
-Approval: AI producer and platform/WS3 consumer should review field meanings, status rules, and the upgrade procedure. Record team acceptance, test evidence, defects, and release date in the WS3 validation report. The observed emergency-exit false negative is a model limitation, not corrected by this interface update. Local MySQL/model and usability acceptance remain pending.
+## 7. Testing and limitations
+
+The integrated test suite returned 99 passed and one pytest deprecation warning during local testing before this documentation update. The tests cover the single-image and batch workflows, saved evidence, database integration, reports, PDF export and browser interactions. These automated tests do not establish real-world detection accuracy or formal team acceptance.
+
+We also exercised the workflow locally with sample images, including single and combined reports. Model errors remain possible. For example, a missed emergency-exit detection does not mean the exit is absent. Image overlap does not prove a physical obstruction, and detection confidence is not a safety score. Inspectors must verify potential hazards on site. Further evaluation on labeled images and formal team acceptance should be recorded separately.
