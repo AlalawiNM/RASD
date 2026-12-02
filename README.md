@@ -39,7 +39,7 @@ The inspection history keeps previous inspections and reports available. RASD pr
 
 | File | Location | Source |
 |---|---|---|
-| `best.pt` | `ai/weights/best.pt` | Trained by the AI team; included in the repository |
+| `best.pt` | `ai/weights/best.pt` | [ai/weights/best.pt](https://github.com/AlalawiNM/RASD/blob/main/ai/weights/best.pt) |
 | `yolov8m-worldv2.pt` | Project root | [Ultralytics model](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8m-worldv2.pt) |
 | `ViT-B-32.pt` | `weights/clip/` | Downloaded automatically when needed by YOLO-World |
 
