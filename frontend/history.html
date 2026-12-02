@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RASD | Inspection History</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .history [hidden] {
+        display: none !important;
+      }
+      .history {
+        max-width: 1800px;
+      }
+      .history .h-panel {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 20px;
+        min-width: 0;
+      }
+      .history .h-metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .history .h-metric {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 17px;
+      }
+      .history .h-metric span {
+        display: block;
+        font-size: 12px;
+        color: #52635e;
+      }
+      .history .h-metric strong {
+        font-size: 30px;
+        color: var(--primary);
+        line-height: 1.4;
+      }
+      .history .h-metric small {
+        display: block;
+        color: #64746d;
+        font-size: 11px;
+      }
+      .history .h-filters {
+        display: grid;
+        grid-template-columns: 1.6fr repeat(3, 1fr) repeat(2, 0.9fr);
+        gap: 12px;
+        margin: 18px 0;
+      }
+      .history label {
+        font-size: 12px;
+        font-weight: 600;
+        display: block;
+      }
+      .history input,
+      .history select {
+        font: inherit;
+        width: 100%;
+        min-width: 0;
+        border: 1px solid #d5dfda;
+        border-radius: 6px;
+        background: #fafbf9;
+        padding: 9px;
+        margin-top: 5px;
+        color: var(--text);
+      }
+      .history .h-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .history .h-button,
+      .history .iv-locate {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #c9d7cf;
+        background: #fff;
+        color: var(--primary);
+        padding: 8px 11px;
+        border-radius: 6px;
+        font:
+          600 12px/1.5 "Segoe UI",
+          sans-serif;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .history .h-button:hover,
+      .history .iv-locate:hover {
+        background: #edf4f0;
+      }
+      .history .h-button.main {
+        color: white;
+        background: var(--primary);
+        border-color: var(--primary);
+      }
+      .history button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .history .h-table-wrap {
+        overflow-x: auto;
+      }
+      .history table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 900px;
+        font-size: 13px;
+      }
+      .history th {
+        text-align: left;
+        font-size: 11px;
+        letter-spacing: 0.4px;
+        color: #52635e;
+        background: #f2f5f1;
+      }
+      .history td,
+      .history th {
+        padding: 13px 10px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      .history td small {
+        display: block;
+        color: #64746d;
+        font-size: 11px;
+        margin-top: 3px;
+      }
+      .history .h-status {
+        display: inline-block;
+        border-radius: 5px;
+        padding: 4px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.4;
+        background: #eef1ee;
+        color: #52635e;
+      }
+      .history .h-status.blocked {
+        background: #fbece8;
+        color: #a23b32;
+      }
+      .history .h-status.review {
+        background: #fff1d8;
+        color: #805b16;
+      }
+      .history .h-status.clear {
+        background: #e6f3eb;
+        color: #216e50;
+      }
+      .history .h-subtle {
+        font-size: 13px;
+        color: #52635e;
+      }
+      .history .h-notice {
+        padding: 12px;
+        background: #edf4f0;
+        border-left: 3px solid var(--primary);
+        margin: 12px 0;
+        font-size: 13px;
+      }
+      .history .h-notice.error {
+        background: #fbece8;
+        border-color: #a23b32;
+        color: #a23b32;
+      }
+      .history .h-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 15px;
+      }
+      .history .h-meta {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: 15px 0;
+      }
+      .history .h-meta div {
+        padding: 10px;
+        background: #f6f8f5;
+        overflow-wrap: anywhere;
+      }
+      .history .h-meta span {
+        display: block;
+        font-size: 12px;
+        color: #52635e;
+      }
+      .history .h-frame {
+        display: flex;
+        justify-content: center;
+        background: #f6f8f5;
+        min-height: 150px;
+      }
+      .history .h-frame img {
+        max-width: 100%;
+        max-height: 65vh;
+        object-fit: contain;
+      }
+      .history .h-finding {
+        padding: 15px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .history .h-finding.iv-active {
+        background: #edf4f0;
+      }
+      .history .h-finding p {
+        font-size: 13px;
+        margin: 5px 0;
+      }
+      .history .iv-locate {
+        margin-top: 8px;
+      }
+      .history h2 {
+        font-size: 19px;
+      }
+      .history h3 {
+        font-size: 15px;
+      }
+      .history .h-section-title {
+        margin: 18px 0 10px;
+      }
+      .history .h-detail-counts {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .history .h-detail-counts .h-metric {
+        padding: 12px;
+      }
+      .history .h-detail-counts strong {
+        font-size: 24px;
+      }
+      @media (max-width: 1200px) {
+        .history .h-filters {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .history .h-detail-counts {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 800px) {
+        .history .h-filters,
+        .history .h-metrics,
+        .history .h-meta {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .history .page-header {
+          flex-wrap: wrap;
+        }
+        .history .h-panel {
+          padding: 14px;
+        }
+      }
+      @media (max-width: 540px) {
+        .history .h-filters,
+        .history .h-meta {
+          grid-template-columns: 1fr;
+        }
+        .history .h-metric {
+          padding: 10px;
+        }
+        .history .h-metric strong {
+          font-size: 23px;
+        }
+      }
+      .history #historyImageChoices {
+        margin-bottom: 10px;
+      }
+      .history #historyImageChoices button[aria-pressed="true"] {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">✓</div>
+        <div>
+          <h2>RASD</h2>
+          <p>Smart Safety Inspection</p>
+        </div>
+      </div>
+      <nav>
+        <a href="index.html">⌂ &nbsp; Main Page</a
+        ><a href="analysis.html">+ &nbsp; Image Analysis</a
+        ><a href="buildings.html">▤ &nbsp; Buildings &amp; Zones</a
+        ><a href="history.html" class="active" aria-current="page"
+          >▣ &nbsp; Inspection History</a
+        >
+      </nav>
+      <div class="sidebar-footer"><strong>RASD Platform</strong></div>
+    </aside>
+    <main class="main-content history">
+      <header class="page-header">
+        <div><h1>Inspection History</h1></div>
+        <a href="analysis.html" class="primary-btn">+ New Image Analysis</a>
+      </header>
+      <div id="historyNotice" class="h-notice" role="status">
+        Loading inspection history…
+      </div>
+      <section id="historyList" hidden>
+        <div class="h-metrics">
+          <div class="h-metric">
+            <span>Total inspections</span><strong id="mTotal">—</strong>
+          </div>
+          <div class="h-metric">
+            <span>Potentially blocked</span><strong id="mBlocked">—</strong>
+          </div>
+          <div class="h-metric">
+            <span>Requires review</span><strong id="mReview">—</strong>
+          </div>
+          <div class="h-metric">
+            <span>Reports available</span><strong id="mReports">—</strong>
+          </div>
+        </div>
+        <section class="h-panel">
+          <div class="h-bottom">
+            <div><h2>Inspection records</h2></div>
+            <button class="h-button" id="refresh" type="button">Refresh</button>
+          </div>
+          <div class="h-filters">
+            <label
+              >Search<input
+                id="search"
+                type="search"
+                placeholder="ID, building or zone" /></label
+            ><label
+              >Building<select id="building">
+                <option value="">All buildings</option>
+              </select></label
+            ><label
+              >Zone<select id="zone">
+                <option value="">All zones</option>
+              </select></label
+            ><label
+              >Safety status<select id="status">
+                <option value="">All statuses</option>
+                <option>Potentially Blocked</option>
+                <option>Requires Review</option>
+                <option>No Obstruction Detected</option>
+                <option>Not assessed</option>
+              </select></label
+            ><label>From date<input id="from" type="date" /></label
+            ><label>To date<input id="to" type="date" /></label>
+          </div>
+          <div class="h-actions">
+            <button class="h-button" id="clear" type="button">
+              Clear filters</button
+            ><span class="h-subtle" id="filterNote" role="status"></span>
+          </div>
+          <div class="h-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Inspection</th>
+                  <th>Building / Zone</th>
+                  <th>Inspected at</th>
+                  <th>Safety assessment</th>
+                  <th>Report</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="records"></tbody>
+            </table>
+          </div>
+          <div class="h-bottom">
+            <span id="pageText" class="h-subtle"></span>
+            <div class="h-actions">
+              <button type="button" class="h-button" id="prev">Previous</button
+              ><button type="button" class="h-button" id="next">Next</button>
+            </div>
+          </div>
+        </section>
+      </section>
+      <section id="historyDetail" hidden class="h-panel">
+        <div class="h-bottom">
+          <div>
+            <a href="history.html" class="h-button">‹ All inspections</a>
+            <h2 id="detailTitle" class="h-section-title">Saved inspection</h2>
+            <span id="detailStatus"></span>
+          </div>
+          <div id="detailActions" class="h-actions"></div>
+        </div>
+        <div id="detailMeta" class="h-meta"></div>
+        <div class="h-metrics h-detail-counts" id="detailMetrics"></div>
+        <p id="observationNote" class="h-subtle" hidden>
+          Totals count image-level observations, not unique physical objects.
+        </p>
+        <h3 class="h-section-title">Inspection images</h3>
+        <div
+          id="historyImageChoices"
+          class="h-actions"
+          aria-label="Select saved image"
+          hidden
+        ></div>
+        <p id="selectedImageStatus" class="h-subtle"></p>
+        <div id="historyImageBox" class="h-frame">
+          <img id="historyImage" alt="Saved annotated inspection evidence" />
+        </div>
+        <p id="imageNote" class="h-subtle"></p>
+        <h3 class="h-section-title">Detected findings</h3>
+        <div id="historyFindings"></div>
+        <h3 class="h-section-title">Review alerts</h3>
+        <div id="historyAlerts"></div>
+        <p class="h-notice">
+          These are preliminary image-based results. Candidate obstacles are not
+          confirmed hazards; physical access and compliance require on-site
+          verification.
+        </p>
+      </section>
+    </main>
+    <script src="inspection_viewer.js"></script>
+    <script src="history.js"></script>
+  </body>
+</html>

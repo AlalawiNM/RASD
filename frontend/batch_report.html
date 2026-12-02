@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RASD | Combined Inspection Report</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      /* Scoped to this page; other RASD screens keep their existing styles. */
+      .rasd-report {
+        --rr-ink: #20332e;
+        --rr-green: #174c43;
+        --rr-muted: #586b63;
+        --rr-line: #dfe6e0;
+      }
+      .rasd-report [hidden] {
+        display: none !important;
+      }
+      .rasd-report .rr-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 22px;
+        flex-wrap: wrap;
+      }
+      .rasd-report .rr-page-header p {
+        color: var(--rr-muted);
+        font-size: 13px;
+      }
+      .rasd-report .rr-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .rasd-report .rr-actions button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .rasd-report .rr-document {
+        background: #fff;
+        padding: clamp(18px, 3vw, 36px);
+        border: 1px solid var(--rr-line);
+        border-radius: 8px;
+        box-shadow: none;
+      }
+      .rasd-report .rr-title {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        align-items: flex-start;
+        padding-bottom: 18px;
+        border-bottom: 2px solid var(--rr-green);
+      }
+      .rasd-report .rr-title h1 {
+        font-size: clamp(24px, 2.6vw, 34px);
+        line-height: 1.18;
+        letter-spacing: -0.6px;
+        font-weight: 650;
+      }
+      .rasd-report .rr-kicker {
+        color: var(--rr-green);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        margin-bottom: 7px;
+      }
+      .rasd-report .rr-reference {
+        text-align: right;
+        font-size: 12px;
+        color: var(--rr-muted);
+      }
+      .rasd-report .rr-reference strong {
+        display: block;
+        font-size: 14px;
+        color: var(--rr-green);
+        overflow-wrap: anywhere;
+      }
+      .rasd-report .rr-meta {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px 25px;
+        margin: 0;
+        padding: 19px 0;
+        border-bottom: 1px solid var(--rr-line);
+      }
+      .rasd-report .rr-meta dt,
+      .rasd-report .rr-label {
+        font-size: 11px;
+        color: var(--rr-muted);
+        font-weight: 600;
+      }
+      .rasd-report .rr-meta dd {
+        margin: 3px 0 0;
+        font-size: 14px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .rasd-report .rr-metrics {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        background: #eff4f0;
+        padding: 15px 0;
+        margin: 20px 0 26px;
+      }
+      .rasd-report .rr-metric {
+        padding: 0 12px;
+        border-right: 1px solid #d6e1d9;
+        min-width: 0;
+      }
+      .rasd-report .rr-metric:last-child {
+        border: 0;
+      }
+      .rasd-report .rr-metric strong {
+        display: block;
+        color: var(--rr-green);
+        font-size: 28px;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+        font-weight: 650;
+      }
+      .rasd-report .rr-metric span {
+        display: block;
+        color: var(--rr-muted);
+        font-size: 11px;
+        line-height: 1.3;
+        margin-top: 6px;
+      }
+      .rasd-report .rr-metric .rr-danger {
+        color: #a23c32;
+      }
+      .rasd-report .rr-metric .rr-warning {
+        color: #8a6017;
+      }
+      .rasd-report .rr-overview {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+        gap: 26px;
+        align-items: start;
+      }
+      .rasd-report .rr-overview h2,
+      .rasd-report .rr-section h2 {
+        font-size: 18px;
+        line-height: 1.3;
+        font-weight: 650;
+        margin-bottom: 12px;
+      }
+      .rasd-report .rr-image-frame {
+        background: #f5f7f4;
+        border: 1px solid var(--rr-line);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 10px;
+        min-height: 150px;
+      }
+      .rasd-report #reportInspectionImage {
+        display: block;
+        width: 100%;
+        max-height: 460px;
+        object-fit: contain;
+        border-radius: 0;
+      }
+      .rasd-report .rr-image-caption {
+        font-size: 12px;
+        margin-top: 7px;
+        color: var(--rr-muted);
+      }
+      .rasd-report .rr-status {
+        font-size: 25px;
+        line-height: 1.25;
+        color: var(--rr-green);
+        font-weight: 650;
+        margin: 3px 0 10px;
+        overflow-wrap: anywhere;
+      }
+      .rasd-report .rr-status[data-state="blocked"],
+      .rasd-report .rr-finding-status[data-state="blocked"] {
+        color: #a23c32;
+      }
+      .rasd-report .rr-status[data-state="review"],
+      .rasd-report .rr-finding-status[data-state="review"] {
+        color: #8a6017;
+      }
+      .rasd-report .rr-status[data-state="unknown"],
+      .rasd-report .rr-finding-status[data-state="unknown"] {
+        color: var(--rr-muted);
+      }
+      .rasd-report .rr-assessment-note {
+        color: var(--rr-muted);
+        font-size: 12px;
+        margin-bottom: 12px;
+      }
+      .rasd-report .rr-summary {
+        font-size: 14px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+      }
+      .rasd-report .rr-section {
+        margin-top: 27px;
+        padding-top: 20px;
+        border-top: 1px solid var(--rr-line);
+      }
+      .rasd-report .rr-section-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .rasd-report .rr-section-title span {
+        color: var(--rr-muted);
+        font-size: 12px;
+      }
+      .rasd-report .rr-finding {
+        padding: 18px 0;
+        border-top: 1px solid var(--rr-line);
+      }
+      .rasd-report .rr-finding:first-child {
+        border-top: 2px solid var(--rr-green);
+      }
+      .rasd-report .rr-finding-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+      }
+      .rasd-report .rr-finding-identity {
+        display: flex;
+        gap: 13px;
+        min-width: 0;
+        align-items: flex-start;
+      }
+      .rasd-report .rr-number {
+        font-size: 12px;
+        color: var(--rr-muted);
+        padding-top: 4px;
+        font-variant-numeric: tabular-nums;
+      }
+      .rasd-report .rr-finding h3 {
+        font-size: 17px;
+        line-height: 1.3;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+      }
+      .rasd-report .rr-finding-status {
+        color: var(--rr-green);
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 3px;
+      }
+      .rasd-report .rr-confidence {
+        text-align: right;
+        flex-shrink: 0;
+      }
+      .rasd-report .rr-confidence strong {
+        display: block;
+        font-size: 21px;
+        color: var(--rr-green);
+        line-height: 1.25;
+        font-variant-numeric: tabular-nums;
+      }
+      .rasd-report .rr-confidence span {
+        display: block;
+        color: var(--rr-muted);
+        font-size: 10px;
+      }
+      .rasd-report .rr-finding-fields {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin: 15px 0 0 30px;
+      }
+      .rasd-report .rr-field {
+        min-width: 0;
+        padding-left: 14px;
+        border-left: 1px solid var(--rr-line);
+      }
+      .rasd-report .rr-field:first-child {
+        border: 0;
+        padding-left: 0;
+      }
+      .rasd-report .rr-field h4 {
+        color: var(--rr-muted);
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 5px;
+      }
+      .rasd-report .rr-field:last-child h4 {
+        color: var(--rr-green);
+      }
+      .rasd-report .rr-field p {
+        font-size: 13px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+      .rasd-report .rr-alert {
+        border-left: 3px solid #a87b2c;
+        background: #faf7ee;
+        padding: 12px 15px;
+        margin-top: 10px;
+      }
+      .rasd-report .rr-alert h3 {
+        font-size: 14px;
+        color: #795415;
+        margin-bottom: 5px;
+        overflow-wrap: anywhere;
+      }
+      .rasd-report .rr-alert p,
+      .rasd-report .rr-empty p,
+      .rasd-report .rr-footer p {
+        font-size: 13px;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+      }
+      .rasd-report .rr-alert p + p {
+        margin-top: 4px;
+      }
+      .rasd-report .rr-empty {
+        padding: 16px;
+        background: #f5f7f4;
+        border-left: 3px solid #a87b2c;
+      }
+      .rasd-report .rr-empty h3 {
+        font-size: 15px;
+        margin-bottom: 4px;
+      }
+      .rasd-report .rr-footer {
+        border-top: 2px solid var(--rr-green);
+        padding-top: 15px;
+        margin-top: 24px;
+      }
+      .rasd-report .rr-footer h2 {
+        font-size: 15px;
+        color: var(--rr-green);
+        margin-bottom: 4px;
+      }
+      .rasd-report .rr-footer .rr-label {
+        display: block;
+        margin-top: 9px;
+      }
+      @media (max-width: 1100px) {
+        .rasd-report .rr-metrics {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          row-gap: 18px;
+        }
+        .rasd-report .rr-metric:nth-child(3) {
+          border: 0;
+        }
+      }
+      @media (max-width: 800px) {
+        .rasd-report .rr-overview {
+          grid-template-columns: 1fr;
+        }
+        .rasd-report .rr-meta {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .rasd-report .rr-finding-fields {
+          grid-template-columns: 1fr;
+          margin-left: 0;
+          gap: 10px;
+        }
+        .rasd-report .rr-field {
+          border: 0;
+          padding-left: 0;
+        }
+      }
+      @media (max-width: 480px) {
+        .rasd-report .rr-title {
+          flex-direction: column;
+        }
+        .rasd-report .rr-reference {
+          text-align: left;
+        }
+        .rasd-report .rr-meta {
+          grid-template-columns: 1fr;
+        }
+        .rasd-report .rr-metrics {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .rasd-report .rr-metric {
+          border: 0;
+        }
+        .rasd-report .rr-metric strong {
+          font-size: 24px;
+        }
+      }
+      @media print {
+        .rasd-report .rr-page-header,
+        .rasd-report .report-status-notice {
+          display: none !important;
+        }
+        .rasd-report .rr-document {
+          padding: 0;
+          border: 0;
+        }
+        .rasd-report .rr-finding,
+        .rasd-report .rr-alert,
+        .rasd-report .rr-overview {
+          break-inside: avoid;
+        }
+        .rasd-report .rr-metrics {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+        .rasd-report .rr-overview {
+          grid-template-columns: 1fr 1fr;
+        }
+        .rasd-report #reportInspectionImage {
+          max-height: 260px;
+        }
+        .rasd-report .rr-finding-fields {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      .rasd-report .batch-evidence {
+        display: block;
+        max-width: 100%;
+        max-height: 420px;
+        margin: 12px auto;
+        object-fit: contain;
+      }
+      .rasd-report .batch-list {
+        margin: 8px 0 0 18px;
+        line-height: 1.6;
+      }
+      .rasd-report .batch-meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 14px;
+        padding: 18px 0;
+      }
+      .rasd-report .batch-meta p {
+        overflow-wrap: anywhere;
+      }
+      .rasd-report .rr-finding-fields {
+        margin-left: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <!--Sidebar-->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">✓</div>
+        <div>
+          <h2>RASD</h2>
+          <p>Smart Safety Inspection</p>
+        </div>
+      </div>
+
+      <nav>
+        <a href="index.html">⌂ &nbsp; Main Page</a>
+        <a href="analysis.html">+ &nbsp; Image Analysis</a>
+        <a href="buildings.html">▤ &nbsp; Buildings & Zones</a>
+        <a href="history.html" class="active">▣ &nbsp; Inspection History</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <strong>RASD Platform</strong>
+      </div>
+    </aside>
+
+    <main class="main-content rasd-report">
+      <header class="rr-page-header">
+        <div>
+          <p>Reports / Combined inspection</p>
+          <strong id="batchStatus" role="status">Loading report…</strong>
+        </div>
+        <div class="rr-actions">
+          <a href="analysis.html" class="secondary-btn" id="backLink"
+            >Back to Analysis</a
+          >
+          <button type="button" class="secondary-btn" id="batchPrint" disabled>
+            Print Report
+          </button>
+          <button type="button" class="primary-btn" id="batchDownload" disabled>
+            Download PDF
+          </button>
+        </div>
+      </header>
+      <article class="rr-document" id="batchDocument" hidden>
+        <header class="rr-title">
+          <div>
+            <p class="rr-kicker">RASD / SAFETY INSPECTION</p>
+            <h1>Combined Inspection Assessment</h1>
+          </div>
+          <div id="batchReference" class="rr-reference"></div>
+        </header>
+        <div id="batchMeta" class="batch-meta"></div>
+        <section class="rr-section">
+          <h2>Assessment Overview</h2>
+          <p id="batchOverall" class="rr-status"></p>
+          <p id="batchSummaryText" class="rr-summary"></p>
+          <div id="batchMetrics" class="rr-metrics"></div>
+        </section>
+        <div id="batchEvidence"></div>
+        <footer class="rr-footer">
+          <h2 id="batchReview"></h2>
+          <ul id="batchLimitations" class="batch-list"></ul>
+          <p id="batchConclusion"></p>
+          <p id="batchModel" class="rr-label"></p>
+        </footer>
+      </article>
+    </main>
+    <script src="batch_report.js"></script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 4
+names: ['emergency_exit', 'exit_sign', 'fire_extinguisher', 'fire_hose']
+
+roboflow:
+  workspace: haneen-hnl3b
+  project: rasd_dataset-2
+  version: 1
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/haneen-hnl3b/rasd_dataset-2/dataset/1

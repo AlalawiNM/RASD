@@ -1,0 +1,28 @@
+# RASD - Python packages
+# Install with:  pip install -r requirements.txt
+
+# Backend and website
+fastapi>=0.165
+uvicorn>=0.54
+python-multipart>=0.0.34        # image uploads in FastAPI
+mysql-connector-python>=26.10
+reportlab>=5.1                  # PDF reports
+pillow>=13.0                    # image checks
+pillow-heif>=1.9                # iPhone HEIC photos
+python-dotenv>=1.0.0            # reads the .env file
+
+# Computer vision (YOLO11s + YOLO-World)
+# ultralytics also installs torch and opencv.
+# YOLO-World needs CLIP; ultralytics installs it the first time it runs.
+ultralytics>=8.4
+opencv-python>=5.1
+
+# Report generation with Gemini
+google-genai>=1.0.0
+pydantic>=2.7.0
+
+# Tests
+pytest>=9.0
+pytest-mock>=3.17
+pytest-playwright>=0.10         # browser tests (then run: playwright install chromium)
+httpx>=0.28                     # FastAPI TestClient
