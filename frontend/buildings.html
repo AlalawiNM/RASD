@@ -1,371 +1,537 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RASD | Buildings & Zones</title>
-    <link rel="stylesheet" href="style.css">
-</head>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .facility-page {
+        color: #20332e;
+      }
+      .facility-page [hidden] {
+        display: none !important;
+      }
+      .facility-page .facility-grid {
+        display: grid;
+        grid-template-columns: minmax(250px, 1fr) minmax(0, 2fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .facility-page .f-panel {
+        background: #fff;
+        border: 1px solid #dce4df;
+        border-radius: 12px;
+        padding: 22px;
+        min-width: 0;
+      }
+      .facility-page .f-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+      .facility-page .f-head h2 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+      .facility-page .f-sub {
+        font-size: 13px;
+        color: #61736b;
+        line-height: 1.5;
+      }
+      .facility-page .f-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: 0 0 20px;
+      }
+      .facility-page .f-metric {
+        background: #f6f8f6;
+        border: 1px solid #dfe7e1;
+        padding: 14px;
+        border-radius: 8px;
+        min-width: 0;
+      }
+      .facility-page .f-metric span {
+        display: block;
+        font-size: 12px;
+        color: #61736b;
+      }
+      .facility-page .f-metric strong {
+        display: block;
+        font-size: 24px;
+        color: #174c43;
+        margin-top: 6px;
+        overflow-wrap: anywhere;
+      }
+      .facility-page .f-metric strong.f-date {
+        font-size: 16px;
+      }
+      .facility-page .f-metric .f-blocked {
+        color: #a23b32;
+      }
+      .facility-page .f-metric .f-review {
+        color: #89601d;
+      }
+      .facility-page .f-list {
+        display: grid;
+        gap: 9px;
+        margin-top: 15px;
+      }
+      .facility-page .f-building {
+        display: block;
+        text-align: left;
+        width: 100%;
+        background: #f7f9f7;
+        border: 1px solid #dce4df;
+        border-radius: 7px;
+        padding: 13px;
+        cursor: pointer;
+        color: inherit;
+        font: inherit;
+        overflow-wrap: anywhere;
+      }
+      .facility-page .f-building[aria-pressed="true"] {
+        border-color: #507e70;
+        background: #edf4ef;
+        box-shadow: inset 3px 0 #507e70;
+      }
+      .facility-page .f-building strong {
+        display: block;
+        font-size: 15px;
+        margin-bottom: 5px;
+      }
+      .facility-page .f-building small {
+        display: block;
+        font-size: 12px;
+        color: #61736b;
+        line-height: 1.6;
+      }
+      .facility-page .f-input {
+        width: 100%;
+        border: 1px solid #d1ded6;
+        border-radius: 6px;
+        background: #f8faf8;
+        padding: 10px;
+        font: inherit;
+      }
+      .facility-page .f-meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .facility-page .f-meta div {
+        border-bottom: 1px solid #dce4df;
+        padding: 0 0 12px;
+        overflow-wrap: anywhere;
+      }
+      .facility-page .f-meta span {
+        display: block;
+        font-size: 12px;
+        color: #61736b;
+        margin-bottom: 4px;
+      }
+      .facility-page .f-note {
+        font-size: 12px;
+        color: #61736b;
+        line-height: 1.5;
+        margin: 12px 0;
+      }
+      .facility-page .f-notice {
+        padding: 12px 15px;
+        background: #edf4ef;
+        border: 1px solid #dce4df;
+        border-radius: 8px;
+        margin-bottom: 14px;
+        font-size: 13px;
+        white-space: pre-line;
+      }
+      .facility-page .f-notice.error {
+        background: #fdf2ef;
+        border-color: #eccac3;
+        color: #9b352a;
+      }
+      .facility-page .f-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .facility-page .f-link,
+      .facility-page .f-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        text-decoration: none;
+        color: #174c43;
+        background: #fff;
+        border: 1px solid #c7d7cc;
+        border-radius: 6px;
+        padding: 9px 12px;
+        font-family: inherit;
+        line-height: 1.4;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .facility-page .f-button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .facility-page .f-link:hover,
+      .facility-page .f-button:hover {
+        background: #edf4ef;
+      }
+      .facility-page .f-zone {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        border: 1px solid #dce4df;
+        border-radius: 8px;
+        padding: 13px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      .facility-page .f-zone strong {
+        font-size: 14px;
+      }
+      .facility-page .f-zone p {
+        font-size: 12px;
+        color: #61736b;
+        margin-top: 4px;
+      }
+      .facility-page .f-section {
+        border-top: 1px solid #dce4df;
+        padding-top: 18px;
+        margin-top: 20px;
+      }
+      .facility-page .f-section h3 {
+        font-size: 16px;
+      }
+      .facility-page .f-recent {
+        display: grid;
+        gap: 7px;
+      }
+      .facility-page .f-recent-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #e5ebe6;
+        padding: 10px 0;
+        flex-wrap: wrap;
+      }
+      .facility-page .f-status {
+        font-size: 12px;
+        color: #52635e;
+      }
+      .facility-page .f-status.blocked {
+        color: #a23b32;
+      }
+      .facility-page .f-status.review {
+        color: #89601d;
+      }
+      .facility-page .f-status.clear {
+        color: #17674f;
+      }
+      .facility-page .f-footer {
+        margin-top: 18px;
+      }
+      .facility-page .form-modal [role="alert"] {
+        font-size: 13px;
+        color: #a23b32;
+        margin-bottom: 8px;
+      }
+      .facility-page button:focus-visible,
+      .facility-page a:focus-visible {
+        outline: 2px solid #174c43;
+        outline-offset: 3px;
+      }
+      @media (max-width: 1050px) {
+        .facility-page .facility-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 600px) {
+        .facility-page .f-metrics {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .facility-page .f-panel {
+          padding: 15px;
+        }
+        .facility-page .f-meta {
+          grid-template-columns: 1fr;
+        }
+        .facility-page .f-metric strong {
+          font-size: 20px;
+        }
+      }
+    </style>
+  </head>
 
-<body>
+  <body>
     <!--Sidebar-->
     <aside class="sidebar">
-        <div class="logo">
-            <div class="logo-icon">✓</div>
-            <div>
-                <h2>RASD</h2>
-                <p>Smart Safety Inspection</p>
-            </div>
+      <div class="logo">
+        <div class="logo-icon">✓</div>
+        <div>
+          <h2>RASD</h2>
+          <p>Smart Safety Inspection</p>
         </div>
+      </div>
 
-        <nav>
-            <a href="index.html">⌂ &nbsp; Main Page</a>
-            <a href="analysis.html">+ &nbsp; Image Analysis</a>
-            <a href="buildings.html" class="active">▤ &nbsp; Buildings & Zones</a>
-            <a href="report.html">▣ &nbsp; Reports</a>
-        </nav>
+      <nav>
+        <a href="index.html">⌂ &nbsp; Main Page</a>
+        <a href="analysis.html">+ &nbsp; Image Analysis</a>
+        <a href="buildings.html" class="active">▤ &nbsp; Buildings & Zones</a>
+        <a href="history.html">▣ &nbsp; Inspection History</a>
+      </nav>
 
-        <div class="sidebar-footer">
-            <strong>RASD Platform</strong>
-            <p>Safer Buildings, Smarter Inspections</p>
-        </div>
+      <div class="sidebar-footer">
+        <strong>RASD Platform</strong>
+      </div>
     </aside>
 
     <!--Main Content-->
-    <main class="main-content">
+    <main class="main-content facility-page">
+      <!--Page Header-->
+      <header class="page-header">
+        <div>
+          <h1>Buildings & Zones</h1>
+        </div>
 
-        <!--Page Header-->
-        <header class="page-header">
-            <div>
-                <span class="eyebrow">FACILITY MANAGEMENT</span>
-                <h1>Buildings & Zones</h1>
-                <p>Manage buildings and organize safety inspection zones.</p>
-            </div>
+        <button type="button" class="primary-btn" id="addBuildingBtn">
+          + Add New Building
+        </button>
+      </header>
 
-            <button 
-                type="button"
-                class="primary-btn"
-                id="addBuildingBtn">
-                + Add New Building
+      <div
+        id="facilityNotice"
+        class="f-notice"
+        role="status"
+        aria-live="polite"
+        hidden
+      ></div>
+      <section class="f-metrics" aria-label="Registered facilities overview">
+        <div class="f-metric">
+          <span>Registered buildings</span><strong id="allBuildings">—</strong>
+        </div>
+        <div class="f-metric">
+          <span>Registered zones</span><strong id="allZones">—</strong>
+        </div>
+        <div class="f-metric">
+          <span>Facility types</span><strong id="allTypes">—</strong>
+        </div>
+      </section>
+      <section class="facility-grid">
+        <div class="f-panel">
+          <div class="f-head">
+            <div><h2>Registered Buildings</h2></div>
+            <button type="button" class="f-button" id="refreshFacilities">
+              Refresh
             </button>
-        </header>
-
-        <!--Overview Cards-->
-        <section class="building-overview">
-            <div class="overview-card">
-                <div class="overview-icon">▤</div>
-                <div>
-                    <p>Total Buildings</p>
-                    <h2>03</h2>
-                    <span>Registered facilities</span>
-                </div>
+          </div>
+          <input
+            class="f-input"
+            type="search"
+            id="buildingSearch"
+            placeholder="Search name, type or location"
+            aria-label="Search buildings"
+          />
+          <div class="f-list" id="buildingList"></div>
+        </div>
+        <div class="f-panel">
+          <div class="f-head">
+            <div>
+              <h2 id="selectedBuildingName">Select a building</h2>
+              <p class="f-sub" id="selectedBuildingSubtitle"></p>
             </div>
-
-            <div class="overview-card">
-                <div class="overview-icon">⌖</div>
-                <div>
-                    <p>Total Zones</p>
-                    <h2>12</h2>
-                    <span>Inspection areas</span>
-                </div>
+            <span class="facility-status" id="registeredStatus" hidden
+              >Registered</span
+            >
+          </div>
+          <p class="f-sub" id="noSelection">
+            Register or select a building to see its details.
+          </p>
+          <div id="facilityDetail" hidden>
+            <div class="f-meta">
+              <div>
+                <span>Building type</span><strong id="buildingType">—</strong>
+              </div>
+              <div>
+                <span>Location</span><strong id="buildingLocation">—</strong>
+              </div>
             </div>
-
-            <div class="overview-card">
-                <div class="overview-icon">✓</div>
-                <div>
-                    <p>Facility Types</p>
-                    <h2>02</h2>
-                    <span>Hospitals & Schools</span>
-                </div>
+            <div
+              class="f-metrics"
+              aria-label="Selected facility inspection statistics"
+            >
+              <div class="f-metric">
+                <span>Registered zones</span
+                ><strong id="buildingZoneCount">—</strong>
+              </div>
+              <div class="f-metric">
+                <span>Saved inspections</span
+                ><strong id="buildingInspectionCount">—</strong>
+              </div>
+              <div class="f-metric">
+                <span>Last inspection</span
+                ><strong id="buildingLastInspection" class="f-date">—</strong>
+              </div>
+              <div class="f-metric">
+                <span>Potentially blocked</span
+                ><strong id="buildingBlocked" class="f-blocked">—</strong>
+              </div>
+              <div class="f-metric">
+                <span>Requires review</span
+                ><strong id="buildingReview" class="f-review">—</strong>
+              </div>
+              <div class="f-metric">
+                <span>No obstruction detected</span
+                ><strong id="buildingClear">—</strong>
+              </div>
             </div>
-        </section>
-
-        <!--Building Management-->
-        <section class="management-layout">
-
-            <!--Building List-->
-            <div class="buildings-panel">
-                <div class="panel-heading">
-                    <div>
-                        <h2>Registered Buildings</h2>
-                        <p>Select a building to view its zones.</p>
-                    </div>
-                    <span class="demo-label">Demo Data</span>
-                </div>
-
-                <!--Search-->
-                <div class="search-box">
-                    <input
-                        type="search"
-                        id="buildingSearch"
-                        placeholder="Search buildings..."
-                        aria-label="Search buildings">
-                </div>
-
-                <!--Building A-->
-                <div 
-                    class="building-item selected"
-                    data-building="A"
-                    role="button"
-                    tabindex="0">
-                    <div class="building-item-icon">▤</div>
-                    <div class="building-item-info">
-                        <h3>Building A</h3>
-                        <p>Hospital · Jeddah</p>
-                        <span>4 Inspection Zones</span>
-                    </div>
-                    <span class="building-arrow">›</span>
-                </div>
-
-                <!--Building B-->
-                <div
-                    class="building-item"
-                    data-building="B"
-                    role="button"
-                    tabindex="0">
-                    <div class="building-item-icon">▤</div>
-                    <div class="building-item-info">
-                        <h3>Building B</h3>
-                        <p>School · Jeddah</p>
-                        <span>3 Inspection Zones</span>
-                    </div>
-                    <span class="building-arrow">›</span>
-                </div>
-
-                <!--Building C-->
-                <div 
-                    class="building-item"
-                    data-building="C"
-                    role="button"
-                    tabindex="0">
-                    <div class="building-item-icon">▤</div>
-                    <div class="building-item-info">
-                        <h3>Building C</h3>
-                        <p>Hospital · Jeddah</p>
-                        <span>5 Inspection Zones</span>
-                    </div>
-                    <span class="building-arrow">›</span>
-                </div>
+            <p class="f-note" id="assessmentNote"></p>
+            <div class="f-actions">
+              <a class="f-link" id="buildingHistory" href="history.html"
+                >View building history</a
+              ><a class="f-link" id="analyzeZoneBtn" href="analysis.html"
+                >Start image analysis</a
+              >
             </div>
-
-            <!--Building Details-->
-            <div class="zones-panel">
-                <div class="panel-heading">
-                    <div>
-                        <span class="eyebrow">SELECTED FACILITY</span>
-                        <h2 id="selectedBuildingName">Building A</h2>
-                        <p id="selectedBuildingSubtitle">
-                            Hospital · Jeddah
-                        </p>
-                    </div>
-                    <span class="facility-status">Registered</span>
-                </div>
-
-                <!--Selected Building Information-->
-                <div class="facility-info">
-                    <div class="info-item">
-                        <span>Building Type</span>
-                        <strong id="buildingType">Hospital</strong>
-                    </div>
-                    <div class="info-item">
-                        <span>Location</span>
-                        <strong id="buildingLocation">Jeddah</strong>
-                    </div>
-                    <div class="info-item">
-                        <span>Total Zones</span>
-                        <strong id="buildingZoneCount">4</strong>
-                    </div>
-                </div>
-
-                <!--Zone Header-->
-                <div class="zones-heading">
-                    <div>
-                        <h3>Inspection Zones</h3>
-                        <p>
-                            Areas registered for safety inspection.
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        class="secondary-btn"
-                        id="addZoneBtn">
-                        + Add Zone
-                    </button>
-                </div>
-
-                <!--Zones List-->
-                <div class="zones-list" id="zonesList">
-                    <div class="zone-item">
-                        <div class="zone-icon">⌖</div>
-                        <div class="zone-info">
-                            <h4>Emergency Exit</h4>
-                            <p>Ground Floor</p>
-                        </div>
-                        <span class="zone-tag">Zone 01</span>
-                    </div>
-                    <div class="zone-item">
-                        <div class="zone-icon">⌖</div>
-                        <div class="zone-info">
-                            <h4>First Floor Corridor</h4>
-                            <p>First Floor</p>
-                        </div>
-                        <span class="zone-tag">Zone 02</span>
-                    </div>
-                    <div class="zone-item">
-                        <div class="zone-icon">⌖</div>
-                        <div class="zone-info">
-                            <h4>Fire Equipment Area</h4>
-                            <p>Ground Floor</p>
-                        </div>
-                        <span class="zone-tag">Zone 03</span>
-                    </div>
-                    <div class="zone-item">
-                        <div class="zone-icon">⌖</div>
-                        <div class="zone-info">
-                            <h4>Main Lobby</h4>
-                            <p>Ground Floor</p>
-                        </div>
-                        <span class="zone-tag">Zone 04</span>
-                    </div>
-                </div>
-
-                <!--Action-->
-                <div class="zone-actions">
-                    <a 
-                        href="analysis.html"
-                        class="primary-btn"
-                        id="analyzeZoneBtn">
-                        + Analyze Zone Image
-                    </a>
-                </div>
+            <section class="f-section">
+              <div class="f-head">
+                <div><h3>Inspection Zones</h3></div>
+                <button
+                  type="button"
+                  class="secondary-btn"
+                  id="addZoneBtn"
+                  disabled
+                >
+                  + Add Zone
+                </button>
+              </div>
+              <div id="zonesList"></div>
+            </section>
+            <section class="f-section">
+              <div class="f-head">
+                <div><h3>Recent Inspections</h3></div>
+              </div>
+              <div class="f-recent" id="recentBuildingInspections"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <!--Add Building Form-->
+      <section class="form-overlay" id="buildingFormOverlay" hidden>
+        <div class="form-modal">
+          <div class="modal-heading">
+            <div>
+              <h2>Add New Building</h2>
             </div>
-        </section>
-
-        <!--Add Building Form-->
-        <section class="form-overlay" id="buildingFormOverlay" hidden>
-            <div class="form-modal">
-                <div class="modal-heading">
-                    <div>
-                        <span class="eyebrow">FACILITY REGISTRATION</span>
-                        <h2>Add New Building</h2>
-                        <p>Enter the building information below.</p>
-                    </div>
-                    <button 
-                        type="button"
-                        class="close-btn"
-                        id="closeBuildingForm"
-                        aria-label="Close building form">
-                        ×
-                    </button>
-                </div>
-                <form id="buildingForm">
-                    <div class="form-group">
-                        <label for="newBuildingName">
-                            Building Name
-                        </label>
-                        <input
-                            type="text"
-                            id="newBuildingName"
-                            placeholder="e.g. Building D"
-                            required>
-                    </div>
-                    <div class="form-group">
-                        <label for="newBuildingType">
-                            Building Type
-                        </label>
-                        <select id="newBuildingType" required>
-                            <option value="">
-                                Select building type
-                            </option>
-                            <option value="Hospital">Hospital</option>
-                            <option value="School">School</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="newBuildingLocation">
-                            Location
-                        </label>
-                        <input 
-                            type="text"
-                            id="newBuildingLocation"
-                            placeholder="e.g. Jeddah"
-                            required>
-                    </div>
-                    <div class="modal-actions">
-                        <button
-                            type="button"
-                            class="cancel-btn"
-                            id="cancelBuildingForm">
-                            Cancel
-                        </button>
-                        <button 
-                            type="submit"
-                            class="primary-btn">
-                            Save Building
-                        </button>
-                    </div>
-                </form>
+            <button
+              type="button"
+              class="close-btn"
+              id="closeBuildingForm"
+              aria-label="Close building form"
+            >
+              ×
+            </button>
+          </div>
+          <form id="buildingForm">
+            <p id="buildingFormError" role="alert" hidden></p>
+            <div class="form-group">
+              <label for="newBuildingName"> Building Name </label>
+              <input
+                type="text"
+                id="newBuildingName"
+                maxlength="150"
+                placeholder="e.g. Building D"
+                required
+              />
             </div>
-        </section>
-
-        <!--Add Zone Form-->
-        <section class="form-overlay" id="zoneFormOverlay" hidden>
-            <div class="form-modal">
-                <div class="modal-heading">
-                    <div>
-                        <span class="eyebrow">ZONE REGISTRATION</span>
-                        <h2>Add Inspection Zone</h2>
-                        <p>
-                            Register a zone under the selected building.
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        class="close-btn"
-                        id="closeZoneForm"
-                        aria-label="Close zone form">
-                        ×
-                    </button>
-                </div>
-                <form id="zoneForm">
-                    <div class="form-group">
-                        <label for="newZoneName">
-                            Zone Name
-                        </label>
-                        <input
-                            type="text"
-                            id="newZoneName"
-                            placeholder="e.g. Emergency Exit"
-                            required>
-                    </div>
-                    <div class="form-group">
-                        <label for="newZoneFloor">
-                            Floor / Location
-                        </label>
-                        <input
-                            type="text"
-                            id="newZoneFloor"
-                            placeholder="e.g. Ground Floor"
-                            required>
-                    </div>
-                    <div class="modal-actions">
-                        <button
-                            type="button"
-                            class="cancel-btn"
-                            id="cancelZoneForm">
-                            Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            class="primary-btn">
-                            Save Zone
-                        </button>
-                    </div>
-                </form>
+            <div class="form-group">
+              <label for="newBuildingType"> Building Type </label>
+              <select id="newBuildingType" required>
+                <option value="">Select building type</option>
+                <option value="Hospital">Hospital</option>
+                <option value="School">School</option>
+              </select>
             </div>
-        </section>
+            <div class="form-group">
+              <label for="newBuildingLocation"> Location </label>
+              <input
+                type="text"
+                id="newBuildingLocation"
+                maxlength="255"
+                placeholder="e.g. Jeddah"
+                required
+              />
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="cancel-btn" id="cancelBuildingForm">
+                Cancel
+              </button>
+              <button type="submit" class="primary-btn">Save Building</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!--Add Zone Form-->
+      <section class="form-overlay" id="zoneFormOverlay" hidden>
+        <div class="form-modal">
+          <div class="modal-heading">
+            <div>
+              <h2>Add Inspection Zone</h2>
+            </div>
+            <button
+              type="button"
+              class="close-btn"
+              id="closeZoneForm"
+              aria-label="Close zone form"
+            >
+              ×
+            </button>
+          </div>
+          <form id="zoneForm">
+            <p id="zoneFormError" role="alert" hidden></p>
+            <div class="form-group">
+              <label for="newZoneName"> Zone Name </label>
+              <input
+                type="text"
+                id="newZoneName"
+                maxlength="150"
+                placeholder="e.g. Emergency Exit"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="newZoneFloor"> Floor / Location </label>
+              <input
+                type="number"
+                id="newZoneFloor"
+                placeholder="e.g. 0 or 1"
+                step="1"
+                required
+              />
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="cancel-btn" id="cancelZoneForm">
+                Cancel
+              </button>
+              <button type="submit" class="primary-btn">Save Zone</button>
+            </div>
+          </form>
+        </div>
+      </section>
     </main>
-    <script src="script.js"></script>
-</body>
+    <script src="buildings.js"></script>
+  </body>
 </html>

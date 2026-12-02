@@ -1,0 +1,17 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+*.pt
+# The safety-object model is small enough for GitHub (19 MB), so keep it in the repo
+!ai/weights/best.pt
+runs/
+backend/uploads/
+backend/reports/
+ai/outputs/
+*.bak
+Thumbs.db
+.DS_Store
+db_backup_*.json

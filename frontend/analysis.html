@@ -1,307 +1,424 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RASD | Image Analysis</title>
-    <link rel="stylesheet" href="style.css">
-</head>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .rasd-analysis [hidden] {
+        display: none !important;
+      }
+      .rasd-analysis .analysis-workspace {
+        grid-template-columns: minmax(250px, 0.85fr) minmax(0, 1.5fr);
+        align-items: start;
+      }
+      .rasd-analysis .analysis-workspace.has-results {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .rasd-analysis .has-results #analysisForm {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        align-items: start;
+      }
+      .rasd-analysis .has-results #analysisForm .analysis-form-group {
+        margin: 0;
+      }
+      .rasd-analysis .has-results .upload-area {
+        min-height: 0;
+        padding: 12px;
+        gap: 6px;
+      }
+      .rasd-analysis .has-results .upload-area-icon,
+      .rasd-analysis .has-results .upload-area h3,
+      .rasd-analysis .has-results .upload-area p {
+        display: none;
+      }
+      .rasd-analysis .has-results .analyze-btn {
+        align-self: center;
+      }
+      .rasd-analysis .upload-area {
+        min-height: 175px;
+        padding: 20px;
+      }
+      .rasd-analysis .upload-area.aw-drag {
+        background: #e5efe8;
+        border-color: #174c43;
+      }
+      .rasd-analysis .analysis-summary {
+        margin: 0 0 20px;
+      }
+      .rasd-analysis .analysis-summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .rasd-analysis .has-results .analysis-summary-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .rasd-analysis .analysis-summary-card {
+        border-radius: 5px;
+        min-width: 0;
+      }
+      .rasd-analysis .analysis-summary-card h2 {
+        overflow-wrap: anywhere;
+      }
+      .rasd-analysis .image-preview-box {
+        min-height: 230px;
+      }
+      .rasd-analysis #imagePreview {
+        max-height: 520px;
+        object-fit: contain;
+      }
+      .rasd-analysis .ai-finding-card {
+        border-radius: 4px;
+        background: #fff;
+        padding: 14px 4px;
+        border: 0;
+        border-bottom: 1px solid #dfe6e0;
+      }
+      .rasd-analysis .ai-finding-card.iv-active {
+        outline: 0;
+        background: #edf4f0;
+      }
+      .rasd-analysis .aw-alerts {
+        margin: 20px 0;
+        padding: 14px;
+        border-left: 3px solid #a87b2c;
+        background: #faf7ee;
+      }
+      .rasd-analysis .aw-alerts h3 {
+        font-size: 16px;
+        margin-bottom: 8px;
+      }
+      .rasd-analysis .aw-alerts article + article {
+        margin-top: 10px;
+      }
+      .rasd-analysis .aw-message {
+        padding: 10px 12px;
+        margin-bottom: 14px;
+        font-size: 13px;
+        background: #edf4f0;
+        overflow-wrap: anywhere;
+      }
+      .rasd-analysis .aw-message[data-error="true"] {
+        background: #fff0ee;
+        color: #a23c32;
+      }
+      .rasd-analysis .aw-finding-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: start;
+      }
+      .rasd-analysis .aw-confidence {
+        text-align: right;
+        white-space: nowrap;
+        color: #174c43;
+        font-weight: 650;
+      }
+      .rasd-analysis .aw-confidence small {
+        display: block;
+        font-size: 10px;
+        color: #71817b;
+        font-weight: 400;
+      }
+      @media (max-width: 1000px) {
+        .rasd-analysis .analysis-workspace {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 650px) {
+        .rasd-analysis .has-results #analysisForm {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .rasd-analysis .has-results .analysis-summary-grid,
+        .rasd-analysis .analysis-summary-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+    </style>
+    <style>
+      .batch-files {
+        display: grid;
+        gap: 8px;
+        margin: 12px 0;
+        min-width: 0;
+      }
+      .batch-file {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px;
+        border: 1px solid #cdd8d3;
+        border-radius: 8px;
+        min-width: 0;
+      }
+      .batch-file button {
+        cursor: pointer;
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      .batch-file .batch-choose {
+        flex: 1;
+        text-align: left;
+        border: 0;
+        background: none;
+        color: inherit;
+        padding: 6px;
+        overflow-wrap: anywhere;
+      }
+      .batch-file .batch-remove {
+        border: 1px solid #cdd8d3;
+        background: transparent;
+        color: inherit;
+        border-radius: 5px;
+        padding: 5px 9px;
+      }
+      .batch-file[aria-current="true"] {
+        outline: 2px solid #368575;
+      }
+      .batch-summary {
+        padding: 12px;
+        border: 1px solid #cdd8d3;
+        border-radius: 8px;
+        margin: 12px 0;
+        overflow-wrap: anywhere;
+      }
+      #uploadProgress {
+        width: 100%;
+        margin-top: 8px;
+        accent-color: #368575;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
 
-<body>
+  <body>
     <!--Sidebar-->
     <aside class="sidebar">
-        <div class="logo">
-            <div class="logo-icon">✓</div>
-            <div>
-                <h2>RASD</h2>
-                <p>Smart Safety Inspection</p>
-            </div>
+      <div class="logo">
+        <div class="logo-icon">✓</div>
+        <div>
+          <h2>RASD</h2>
+          <p>Smart Safety Inspection</p>
         </div>
+      </div>
 
-        <nav>
-            <a href="index.html">⌂ &nbsp; Main Page</a>
-            <a href="analysis.html" class="active">+ &nbsp; Image Analysis</a>
-            <a href="buildings.html">▤ &nbsp; Buildings & Zones</a>
-            <a href="report.html">▣ &nbsp; Reports</a>
-        </nav>
+      <nav>
+        <a href="index.html">⌂ &nbsp; Main Page</a>
+        <a href="analysis.html" class="active">+ &nbsp; Image Analysis</a>
+        <a href="buildings.html">▤ &nbsp; Buildings & Zones</a>
+        <a href="history.html">▣ &nbsp; Inspection History</a>
+      </nav>
 
-        <div class="sidebar-footer">
-            <strong>RASD Platform</strong>
-            <p>Safer Buildings, Smarter Inspections</p>
-        </div>
+      <div class="sidebar-footer">
+        <strong>RASD Platform</strong>
+      </div>
     </aside>
 
     <!--Main Content-->
-    <main class="main-content">
+    <main class="main-content rasd-analysis">
+      <!--Page Header-->
+      <header class="page-header">
+        <div>
+          <h1>Image Analysis</h1>
+        </div>
+      </header>
 
-        <!--Page Header-->
-        <header class="page-header">
+      <!--Main Analysis Workspace-->
+      <section class="analysis-workspace">
+        <!--left Pan-->
+        <div class="upload-panel">
+          <div class="analysis-panel-heading">
             <div>
-                <span class="eyebrow">AI-POWERED SAFETY INSPECTION</span>
-                <h1>Image Analysis & Results</h1>
-                <p>Upload inspection images and identify potential safety hazards using AI.</p>
+              <h2>Inspection Details</h2>
             </div>
-            <span class="analysis-page-badge">
-                AI Image Inspection
-            </span>
-        </header>
+          </div>
 
-        <!--Analysis Introduction-->
-        <section class="analysis-intro">
-            <div>
-                <span class="eyebrow">
-                    INSPECTION WORKSPACE
+          <p id="analysisMessage" class="aw-message" role="status" hidden></p>
+          <!--Inspection Form-->
+          <form id="analysisForm">
+            <!--Building Selection-->
+            <div class="analysis-form-group">
+              <label for="analysisBuilding"> Select Building </label>
+              <select id="analysisBuilding" name="building" required>
+                <option value="">Choose a building</option>
+              </select>
+            </div>
+
+            <!--Zone Selection-->
+            <div class="analysis-form-group">
+              <label for="analysisZone"> Inspection Zone </label>
+              <select id="analysisZone" name="zone" required>
+                <option value="">Choose an inspection zone</option>
+              </select>
+            </div>
+
+            <!--Image Upload-->
+            <div class="analysis-form-group">
+              <label for="inspectionImage"> Inspection Images </label>
+              <div class="upload-area" id="uploadArea">
+                <div class="upload-area-icon">↑</div>
+                <h3>Upload Inspection Images</h3>
+                <p>Drag and drop images here or browse files.</p>
+                <label for="inspectionImage" class="upload-select-btn">
+                  Browse Files
+                </label>
+                <input
+                  type="file"
+                  id="inspectionImage"
+                  name="inspectionImage"
+                  accept=".jpg,.jpeg,.jfif,.png,.heic,.heif,image/jpeg,image/png,image/heic,image/heif"
+                  multiple
+                />
+                <span class="upload-formats">
+                  JPEG, PNG, HEIC · Up to 10 images · 20 MB each · 80 MB total
                 </span>
-                <h2>Analyze a safety inspection image</h2>
-                <p>
-                    Select a building and inspection zone, upload an image, and review the detected safety findings.
-                </p>
-            </div>
-            <div class="analysis-intro-icon">◈</div>
-        </section>
-
-        <!--Main Analysis Workspace-->
-        <section class="analysis-workspace">
-
-            <!--left Pan-->
-            <div class="upload-panel">
-                <div class="analysis-panel-heading">
-                    <div>
-                        <span class="eyebrow">
-                            STEP 01
-                        </span>
-                        <h2>Inspection Details</h2>
-                        <p>
-                            Choose the inspection location and upload an image.
-                        </p>
-                    </div>
-                </div>
-
-                <!--Inspection Form-->
-                <form id="analysisForm">
-
-                    <!--Building Selection-->
-                    <div class="analysis-form-group">
-                        <label for="analysisBuilding">
-                            Select Building
-                        </label>
-                        <select 
-                            id="analysisBuilding"
-                            name="building"
-                            required>
-                            <option value="">
-                                Choose a building
-                            </option>
-                            <option value="1">
-                                Building A - Hospital
-                            </option>
-                            <option value="2">
-                                Building B - School
-                            </option>
-                            <option value="3">
-                                Building C - Hospital
-                            </option>
-                        </select>
-                    </div>
-
-                    <!--Zone Selection-->
-                    <div class="analysis-form-group">
-                        <label for="analysisZone">
-                            Inspection Zone
-                        </label>
-                        <select 
-                            id="analysisZone"
-                            name="zone"
-                            required>
-                            <option value="">
-                                Choose an inspection zone
-                            </option>
-                        </select>
-                        <p class="field-helper">
-                            Select a building to view its registered inspection zones.
-                        </p>
-                    </div>
-
-                    <!--Image Upload-->
-                    <div class="analysis-form-group">
-                        <label for="inspectionImage">
-                            Inspection Image
-                        </label>
-                        <div 
-                            class="upload-area"
-                            id="uploadArea">
-                            <div class="upload-area-icon">↑</div>
-                            <h3>Upload Inspection Image</h3>
-                            <p>
-                                Select an image from your device to begin inspection.
-                            </p>
-                            <label 
-                                for="inspectionImage"
-                                class="upload-select-btn">
-                                Browse Files
-                            </label>
-                            <input 
-                                type="file" 
-                                id="inspectionImage"
-                                name="inspectionImage"
-                                accept="image/jpeg,image/png"
-                                required>
-                            <span class="upload-formats">
-                                Supported formats: JPEG, PNG
-                            </span>
-                        </div>
-                        <div 
-                            class="selected-file"
-                            id="selectedFile"
-                            hidden>
-                            <span>Selected Image:</span>
-                            <strong id="selectedFileName">
-                                No file selected
-                            </strong>
-                        </div>
-                    </div>
-
-                    <!--Analyze Button-->
-                    <button 
-                        type="submit"
-                        class="primary-btn analyze-btn"
-                        id="analyzeImageBtn">
-                        ◈ &nbsp; Analyze Image
-                    </button>
-                </form>
+              </div>
+              <div class="selected-file" id="selectedFile" hidden>
+                <span>Selected Images:</span>
+                <strong id="selectedFileName"> No file selected </strong>
+              </div>
+              <div
+                id="selectedImages"
+                class="batch-files"
+                aria-label="Selected images"
+              ></div>
+              <progress
+                id="uploadProgress"
+                aria-label="Upload progress"
+                hidden
+              ></progress>
             </div>
 
-            <!--Right Panel-->
-            <div class="results-panel">
-                <div class="analysis-panel-heading">
-                    <div>
-                        <span class="eyebrow">
-                            STEP 02
-                        </span>
-                        <h2>Analysis Results</h2>
-                        <p>
-                            Review the inspection image and detected safety findings.
-                        </p>
-                    </div>
-                    <span 
-                        class="analysis-status pending"
-                        id="analysisStatus">
-                        Pending
-                    </span>
-                </div>
+            <!--Analyze Button-->
+            <button
+              type="submit"
+              class="primary-btn analyze-btn"
+              id="analyzeImageBtn"
+            >
+              ◈ &nbsp; Analyze Images
+            </button>
+          </form>
+        </div>
 
-                <!--Image Preview-->
-                <div class="image-preview-container">
-                    <div class="preview-heading">
-                        <h3>Inspection Image</h3>
-                        <span class="preview-label">
-                            Image Preview
-                        </span>
-                    </div>
-                    <div
-                        class="image-preview-box"
-                        id="imagePreviewBox">
-                        <div
-                            class="preview-placeholder"
-                            id="previewPlaceholder">
-                            <div class="preview-placeholder-icon">▧</div>
-                            <h3>No Image Uploaded</h3>
-                            <p>
-                                Your inspection image will appear here after selection.
-                            </p>
-                        </div>
-                        <img 
-                            id="imagePreview"
-                            alt="Selected inspection image"
-                            hidden>
-                    </div>
-                </div>
-
-                <!--Analysis Summary-->
-                <div class="analysis-summary">
-                    <div class="summary-heading">
-                        <h3>Detection Summary</h3>
-                        <span 
-                            class="demo-label"
-                            id="summaryLabel">
-                            Awaiting Analysis
-                        </span>
-                    </div>
-                    <div class="analysis-summary-grid">
-                        <div class="analysis-summary-card">
-                            <p>Total Detections</p>
-                            <h2 id="totalDetections">
-                                --
-                            </h2>
-                        </div>
-                        <div class="analysis-summary-card">
-                            <p>Potential Hazards</p>
-                            <h2 id="totalHazards">
-                                --
-                            </h2>
-                        </div>
-                        <div class="analysis-summary-card">
-                            <p>Analysis Status</p>
-                            <h2
-                                class="summary-status-text"
-                                id="summaryStatus">
-                                Pending
-                            </h2>
-                        </div>
-                    </div>
-                </div>
-
-                <!--Detected Findings-->
-                <div class="detected-findings">
-                    <div class="findings-heading">
-                        <div>
-                            <h3>Detected Findings</h3>
-                            <p>
-                                Identified objects and potential safety hazards.
-                            </p>
-                        </div>
-                    </div>
-                    <div 
-                        class="findings-results-list"
-                        id="findingsResultsList">
-                        <div class="results-empty-state">
-                            <div class="results-empty-icon">◈</div>
-                            <h4>No Analysis Results Yet</h4>
-                            <p>
-                                upload an image and run the analysis to view detected findings.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <!--Report Action-->
-                <div class="analysis-report-action">
-                    <p>
-                        Generate an inspection report after reviewing the analysis results.
-                    </p>
-                    <a 
-                        href="report.html"
-                        class="primary-btn report-action-btn"
-                        id="generateReportBtn"
-                        aria-disabled="true">
-                        Generate Inspection Report
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <!--Information Notice-->
-        <section class="analysis-notice">
-            <div class="notice-icon">i</div>
+        <!--Right Panel-->
+        <div class="results-panel">
+          <div class="analysis-panel-heading">
             <div>
-                <h3>AI-Assisted Safety Inspection</h3>
-                <p>
-                    RASD uses computer vision to support safety inspections. AI detections should be reviewed before being treated as confirmed safety findings.
-                </p>
+              <h2>Analysis Results</h2>
             </div>
-        </section>
+            <span class="analysis-status pending" id="analysisStatus">
+              Pending
+            </span>
+          </div>
+
+          <!--Analysis Summary-->
+          <div class="analysis-summary">
+            <div class="summary-heading">
+              <h3>Detection Summary</h3>
+              <span class="demo-label" id="summaryLabel">
+                Awaiting Analysis
+              </span>
+            </div>
+            <div class="analysis-summary-grid">
+              <div class="analysis-summary-card">
+                <p>Safety objects</p>
+                <h2 id="totalDetections">--</h2>
+              </div>
+              <div class="analysis-summary-card">
+                <p>Potentially blocked</p>
+                <h2 id="totalHazards">--</h2>
+              </div>
+              <div class="analysis-summary-card">
+                <p>Analysis Status</p>
+                <h2 class="summary-status-text" id="summaryStatus">Pending</h2>
+              </div>
+              <div class="analysis-summary-card">
+                <p>Candidate obstacles</p>
+                <h2 id="obstacleCount">--</h2>
+              </div>
+              <div class="analysis-summary-card">
+                <p>Objects to review</p>
+                <h2 id="reviewCount">--</h2>
+              </div>
+              <div class="analysis-summary-card">
+                <p>No obstruction detected</p>
+                <h2 id="clearCount">--</h2>
+              </div>
+              <div class="analysis-summary-card">
+                <p>Review alerts</p>
+                <h2 id="alertCount">--</h2>
+              </div>
+            </div>
+          </div>
+
+          <section id="batchSummary" class="batch-summary" hidden></section>
+          <div
+            id="resultImages"
+            class="batch-files"
+            aria-label="Choose result image"
+            hidden
+          ></div>
+          <!--Image Preview-->
+          <div class="image-preview-container">
+            <div class="preview-heading">
+              <h3>Inspection Images</h3>
+              <span class="preview-label"> Image Preview </span>
+            </div>
+            <div class="image-preview-box" id="imagePreviewBox">
+              <div class="preview-placeholder" id="previewPlaceholder">
+                <div class="preview-placeholder-icon">▧</div>
+                <h3>No Images Selected</h3>
+                <p>Selected images will appear here.</p>
+              </div>
+              <img id="imagePreview" alt="Selected inspection image" hidden />
+            </div>
+          </div>
+
+          <!--Detected Findings-->
+          <div class="detected-findings">
+            <div class="findings-heading">
+              <div>
+                <h3>Detected Findings</h3>
+              </div>
+            </div>
+            <div class="findings-results-list" id="findingsResultsList">
+              <div class="results-empty-state">
+                <div class="results-empty-icon">◈</div>
+                <h4>No Analysis Results Yet</h4>
+                <p>Upload images and run the analysis.</p>
+              </div>
+            </div>
+          </div>
+
+          <section id="analysisAlerts" class="aw-alerts" hidden>
+            <h3>Review Alerts</h3>
+            <div id="analysisAlertList"></div>
+          </section>
+          <p id="analysisReviewNote" class="ai-review-note" hidden></p>
+          <!--Report Action-->
+          <div class="analysis-report-action">
+            <p>
+              Generate an inspection report after reviewing the analysis
+              results.
+            </p>
+            <a
+              href="report.html"
+              class="primary-btn report-action-btn"
+              id="generateReportBtn"
+              aria-disabled="true"
+              tabindex="-1"
+            >
+              Generate Inspection Report
+            </a>
+          </div>
+        </div>
+      </section>
     </main>
-    <script src="script.js"></script>
-</body>
+    <script src="inspection_viewer.js"></script>
+    <script src="analysis_batch.js"></script>
+  </body>
 </html>
